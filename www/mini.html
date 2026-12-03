@@ -3,28 +3,34 @@
 <head>
 <meta charset="utf-8">
 <title>Lịch – cửa sổ nhỏ</title>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--p1:#2563ff;--p2:#38c6f8;--ink:#0f1b3d;--mut:#5a6b8c;--line:#dce6f7}
+:root{--p1:#2563ff;--p2:#38c6f8;--ink:#0f1b3d;--mut:#5a6b8c}
 *{box-sizing:border-box;margin:0}
 html,body{background:transparent;overflow:hidden;height:100%}
 body{font:14px/1.35 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);padding:8px;user-select:none}
 .card{height:100%;background:#fff;border-radius:18px;box-shadow:0 10px 30px #0f1b3d40,0 0 0 1px #0f1b3d14;overflow:hidden;display:flex;flex-direction:column}
-.top{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;-webkit-app-region:drag}
+.top{display:flex;align-items:center;gap:6px;padding:7px 7px 7px 12px;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;-webkit-app-region:drag}
 .top b{flex:1;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top small{font-size:12px;opacity:.9;white-space:nowrap}
-.x{-webkit-app-region:no-drag;width:24px;height:24px;border-radius:8px;border:0;background:#ffffff33;color:#fff;cursor:pointer;font-size:13px;line-height:1}
-.x:hover{background:#ffffff55}
-.body{flex:1;padding:10px 12px;display:grid;gap:8px;align-content:start;cursor:pointer}
-.row{display:flex;gap:10px;align-items:center;min-width:0}
-.ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none;color:#fff}
-.tx{min-width:0;flex:1}
-.lb{font-size:12px;font-weight:600;color:var(--mut)}
-.lb.now{color:#16a34a}.lb.soon{color:#ea580c}
-.tt{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tm{font-size:12px;color:var(--mut)}
-.sub{opacity:.85}
-.empty{color:var(--mut);font-size:14px;padding:4px 0}
+.top small{font-size:12px;opacity:.9;white-space:nowrap;margin-right:2px}
+.ib{-webkit-app-region:no-drag;width:26px;height:26px;border-radius:8px;border:0;background:#ffffff33;color:#fff;cursor:pointer;display:grid;place-items:center;padding:0}
+.ib:hover{background:#ffffff55}
+.ib svg{width:15px;height:15px;display:block}
+.body{flex:1;padding:8px 12px 10px;display:flex;flex-direction:column;justify-content:center;gap:4px;cursor:pointer;min-height:0}
+.lb{font-size:12px;font-weight:700;color:var(--mut);display:flex;align-items:center;gap:6px}
+.lb i{width:8px;height:8px;border-radius:50%;background:#16a34a;flex:none}
+.lb.run i{animation:blink 1s steps(2,start) infinite}
+@keyframes blink{50%{opacity:.25}}
+.clock{font-size:38px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.05;background:linear-gradient(135deg,var(--p1),var(--p2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.clock.soon{background:linear-gradient(135deg,#ffb020,#ff6a1a);-webkit-background-clip:text;background-clip:text}
+.row{display:flex;gap:8px;align-items:center;min-width:0}
+.dot{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;flex:none;color:#fff}
+.dot svg{width:14px;height:14px}
+.tt{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.tm{font-size:12px;color:var(--mut);white-space:nowrap}
+.nx{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid #eef2fb;padding-top:5px;margin-top:2px}
+.nx b{color:var(--ink)}
+.empty{color:var(--mut);font-size:14px}
 .acts{display:flex;gap:6px;padding:0 12px 12px}
 .acts button{flex:1;height:32px;border-radius:10px;border:0;font:600 13px/1 inherit;font-family:inherit;cursor:pointer;background:#eef3ff;color:var(--ink)}
 .acts button.pri{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff}
@@ -36,7 +42,11 @@ body{font:14px/1.35 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-ser
 </head>
 <body>
 <div class="card" id="card">
-  <div class="top"><b id="head">Lịch của tôi</b><small id="prog"></small><button class="x" id="x" title="Ẩn">✕</button></div>
+  <div class="top">
+    <b id="head">Lịch của tôi</b><small id="prog"></small>
+    <button class="ib" id="snd" title="Bật/tắt tiếng tích-tắc"></button>
+    <button class="ib" id="x" title="Ẩn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
   <div class="body" id="body" title="Mở Lịch của tôi"></div>
   <div class="acts" id="acts"></div>
 </div>
@@ -46,45 +56,68 @@ const $=id=>document.getElementById(id);
 const D=window.lichDesktop;
 let data=null;
 const pad=n=>String(n).padStart(2,'0');
-const toMin=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
-const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
-const dur=m=>m>=60?Math.floor(m/60)+' giờ'+(m%60?' '+m%60+' phút':''):m+' phút';
+const todayAt=t=>{const[h,m]=t.split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);return d.getTime()};
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+pad(m):pad(m))+':'+pad(x)};
+const fmtLong=ms=>{const m=Math.max(1,Math.round(ms/60000));return m>=60?Math.floor(m/60)+' giờ'+(m%60?' '+m%60+' phút':''):m+' phút'};
 
-function row(it,label,cls){
-  const r=document.createElement('div');r.className='row';
-  const ic=document.createElement('div');ic.className='ic';ic.style.background=it.color||'#2563ff';ic.innerHTML=it.icon||'';
-  const tx=document.createElement('div');tx.className='tx';
-  const lb=document.createElement('div');lb.className='lb'+(cls?' '+cls:'');lb.textContent=label;
-  const tt=document.createElement('div');tt.className='tt';tt.textContent=it.title;
-  const tm=document.createElement('div');tm.className='tm';tm.textContent=it.time+' – '+it.end+(it.catName?' · '+it.catName:'');
-  tx.append(lb,tt,tm);r.append(ic,tx);return r;
+/* ---------- tiếng tích-tắc (bật/tắt bằng nút loa, nhớ lựa chọn) ---------- */
+let soundOn=true;try{soundOn=localStorage.getItem('lich.tick')!=='0'}catch(e){}
+let ac=null,tickN=0;
+const SPK_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const SPK_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+function drawSnd(){$('snd').innerHTML=soundOn?SPK_ON:SPK_OFF;$('snd').title=soundOn?'Tắt tiếng tích-tắc':'Bật tiếng tích-tắc'}
+function tick(){
+  if(!soundOn)return;
+  try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+    const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();
+    o.type='square';o.frequency.value=(tickN++%2)?1350:950;f.type='bandpass';f.frequency.value=o.frequency.value;f.Q.value=6;
+    o.connect(f);f.connect(g);g.connect(ac.destination);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.22,t+0.004);g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
+    o.start(t);o.stop(t+0.06)}catch(e){}
 }
-function btn(text,cls,fn){const b=document.createElement('button');b.textContent=text;if(cls)b.className=cls;b.onclick=e=>{e.stopPropagation();fn()};return b}
+$('snd').onclick=e=>{e.stopPropagation();soundOn=!soundOn;try{localStorage.setItem('lich.tick',soundOn?'1':'0')}catch(_){}drawSnd();if(soundOn)tick()};
+drawSnd();
 
+function dotIcon(it){const d=document.createElement('div');d.className='dot';d.style.background=it.color||'#2563ff';d.innerHTML=it.icon||'';return d}
+function btn(text,cls,fn){const b=document.createElement('button');b.textContent=text;if(cls)b.className=cls;b.onclick=e=>{e.stopPropagation();fn()};return b}
+function txt(cls,t){const e=document.createElement('div');e.className=cls;e.textContent=t;return e}
+
+let counting=false;
 function render(){
   if(!data)return;
   if(data.p1)document.documentElement.style.setProperty('--p1',data.p1);
   if(data.p2)document.documentElement.style.setProperty('--p2',data.p2);
   const body=$('body'),acts=$('acts');body.innerHTML='';acts.innerHTML='';
-  const a=data.alert;
-  document.body.classList.toggle('alert',!!a);
+  const a=data.alert;document.body.classList.toggle('alert',!!a);counting=false;
   if(a){
     $('head').textContent=a.label||'Tới giờ rồi!';$('prog').textContent='';
-    body.append(row(a,a.kindText||'Lịch trình',''));
+    const r=document.createElement('div');r.className='row';r.append(dotIcon(a),txt('tt',a.title));body.append(r,txt('tm',a.time+' – '+a.end+(a.catName?' · '+a.catName:'')));
     acts.append(btn('Mở app','pri',()=>D.openMain()),btn('Xong','',()=>D.markDone(a.id,a.k)),btn('Nhắc lại 5′','',()=>D.snooze(a.id,a.k)));
     return;
   }
-  $('head').textContent='Hôm nay';
+  $('head').textContent=data.focus?'Đang tập trung':'Hôm nay';
   $('prog').textContent=data.total?data.done+'/'+data.total+' xong':'';
-  const nm=nowMin();
-  if(data.cur){const left=toMin(data.cur.end)-nm;body.append(row(data.cur,'Đang diễn ra · còn '+dur(Math.max(1,left)),'now'))}
-  if(data.next){const until=toMin(data.next.time)-nm;body.append(row(data.next,until<=0?'Sắp bắt đầu':'Tiếp theo · sau '+dur(until),until<=15?'soon':''))}
-  if(!data.cur&&!data.next){const e=document.createElement('div');e.className='empty';e.textContent=data.total?'Hết lịch hôm nay. Nghỉ ngơi thôi!':'Hôm nay chưa có lịch nào.';body.append(e)}
+  const now=Date.now();
+  let label='',target=0,item=null,run=false;
+  if(data.focus){label=(data.focus.mode==='break'?'Nghỉ ngơi':'Phiên tập trung')+(data.focus.paused?' · tạm dừng':' · còn lại');target=data.focus.paused?now+data.focus.left*1000:data.focus.end;item={title:data.focus.title,color:data.focus.color,icon:data.focus.icon};run=!data.focus.paused}
+  else if(data.cur){label='Đang diễn ra · còn lại';target=todayAt(data.cur.end);item=data.cur;run=true}
+  else if(data.next){label='Tiếp theo · bắt đầu sau';target=todayAt(data.next.time);item=data.next;run=true}
+  if(item){
+    const left=target-now;
+    const lb=document.createElement('div');lb.className='lb'+(run?' run':'');lb.innerHTML='<i></i>';lb.append(label);
+    const ck=txt('clock'+(left<=5*60000?' soon':''),fmt(left));
+    const r=document.createElement('div');r.className='row';r.append(dotIcon(item),txt('tt',item.title));
+    if(!data.focus&&item.time)r.append(txt('tm',item.time+'–'+item.end));
+    body.append(lb,ck,r);
+    if(data.cur&&data.next&&!data.focus){const n=document.createElement('div');n.className='nx';n.append('Tiếp theo: ');const b=document.createElement('b');b.textContent=data.next.title;n.append(b,' · '+data.next.time);body.append(n)}
+    counting=run&&left>0;
+  }else body.append(txt('empty',data.total?'Hết lịch hôm nay. Nghỉ ngơi thôi!':'Hôm nay chưa có lịch nào.'));
 }
 $('body').onclick=()=>D&&D.openMain();
-$('x').onclick=()=>{if(data&&data.alert)D.dismiss();else D.hide()};
+$('x').onclick=e=>{e.stopPropagation();if(data&&data.alert)D.dismiss();else D.hide()};
 if(D)D.onData(d=>{data=d;render()});
-setInterval(render,30000);
+// Cập nhật mỗi giây, khớp đúng nhịp đồng hồ
+(function loop(){render();if(counting&&!document.hidden)tick();setTimeout(loop,1000-(Date.now()%1000)+5)})();
 }
 </script>
 </body>

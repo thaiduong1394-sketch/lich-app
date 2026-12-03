@@ -46,7 +46,7 @@ function createMini() {
     width: MINI_W, height: MINI_H, show: false, frame: false, transparent: true, backgroundColor: '#00000000', resizable: false,
     minimizable: false, maximizable: false, fullscreenable: false, skipTaskbar: true, alwaysOnTop: true,
     hasShadow: false, focusable: true, title: 'Lịch – cửa sổ nhỏ',
-    webPreferences: { preload: PRELOAD, contextIsolation: true, sandbox: true, backgroundThrottling: false }
+    webPreferences: { preload: PRELOAD, contextIsolation: true, sandbox: true, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required' }
   });
   mini.setAlwaysOnTop(true, 'floating');
   if (process.platform === 'darwin') mini.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });

@@ -517,7 +517,7 @@ try{const v=localStorage.getItem('lich.view');if(['day','week','all'].includes(v
    APP_VERSION: tăng mỗi lần cập nhật giao diện/tính năng.
    DATA_VERSION: chỉ tăng khi đổi cấu trúc dữ liệu, kèm một bước trong MIGRATIONS.
    Không bao giờ đổi tên các khoá lich.* trong localStorage. */
-const APP_VERSION='1.0.3',DATA_VERSION=1;
+const APP_VERSION='1.0.4',DATA_VERSION=1;
 const MIGRATIONS={
   // 2:(items)=>{ for(const it of Object.values(items)) it.newField = it.newField ?? 'mặc định'; },
 };
@@ -960,7 +960,7 @@ function fDraw(){const total=F.len*60,p=1-F.left/total,m=Math.floor(Math.ceil(F.
   $('fcStat').textContent=fm?'Đã tập trung cho việc này: '+fmtDur(fm):'Một phiên tập trung rồi nghỉ ngắn giúp làm việc bền hơn.';
   $('fcDone').hidden=!it||isDone(it,F.k)}
 function credit(mins){if(mins<1||!items[F.id])return;const it=items[F.id],focus={...(it.focus||{})};focus[F.k]=(focus[F.k]||0)+mins;save(F.id,{...it,focus})}
-function fStop(){F.run=false;clearInterval(F.t)}
+function fStop(){F.run=false;clearInterval(F.t);if(typeof pushDesktop==='function')setTimeout(pushDesktop,0)}
 function fSwitch(mode){fStop();F.mode=mode;F.len=mode==='focus'?(()=>{try{return+localStorage.getItem('lich.flen')||25}catch(e){return 25}})():5;F.left=F.len*60;fDraw()}
 function beep(){try{const c=F.ctx;if(!c)return;[0,.35,.7].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.0001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.3,c.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+.25);o.start(c.currentTime+t);o.stop(c.currentTime+t+.3)})}catch(e){}}
 function fTick(){F.left=Math.max(0,(F.end-Date.now())/1000);
@@ -968,9 +968,9 @@ function fTick(){F.left=Math.max(0,(F.end-Date.now())/1000);
   fDraw()}
 function openFocus(id){const it=items[id];if(!it)return;fStop();F.id=id;F.k=sel;F.mode='focus';try{F.len=+localStorage.getItem('lich.flen')||25}catch(e){F.len=25}F.left=F.len*60;
   $('fcTitle').textContent=it.title;$('focus').hidden=false;fDraw();$('fcGo').focus()}
-function closeFocus(){if(F.run&&F.mode==='focus')credit(Math.floor((F.len*60-F.left)/60));fStop();$('focus').hidden=true}
+function closeFocus(){if(F.run&&F.mode==='focus')credit(Math.floor((F.len*60-F.left)/60));fStop();$('focus').hidden=true;if(typeof pushDesktop==='function')setTimeout(pushDesktop,0)}
 $('fcGo').onclick=()=>{if(!F.ctx){try{F.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
-  if(F.run){fStop();F.left=Math.max(0,(F.end-Date.now())/1000)}else{F.run=true;F.end=Date.now()+F.left*1000;F.t=setInterval(fTick,250)}fDraw()};
+  if(F.run){fStop();F.left=Math.max(0,(F.end-Date.now())/1000)}else{F.run=true;F.end=Date.now()+F.left*1000;F.t=setInterval(fTick,250)}fDraw();if(typeof pushDesktop==='function')pushDesktop()};
 $('fcReset').onclick=()=>{fStop();F.left=F.len*60;fDraw()};
 $('fcSkip').onclick=()=>{if(F.mode==='focus'){credit(Math.floor((F.len*60-F.left)/60));fSwitch('break')}else fSwitch('focus')};
 $('fcClose').onclick=closeFocus;
@@ -1092,10 +1092,11 @@ renderRem();setInterval(remCheck,15000);setTimeout(remCheck,1500);
 function pushDesktop(){const D=window.lichDesktop;if(!D)return;try{
   const k=today(),nm=new Date().getHours()*60+new Date().getMinutes(),all=dayItems(k);
   const l=all.filter(i=>i.time&&!isDone(i,k)).sort((a,b)=>toMin(a.time)-toMin(b.time));
-  const f=i=>i?{id:i.id,title:i.title,time:i.time,end:endT(i.time,i.dur||60),catName:cat(i.cat).n,color:cat(i.cat).c,icon:ico(cat(i.cat).i,20)}:null;
+  const f=i=>i?{id:i.id,title:i.title,time:i.time,end:endT(i.time,i.dur||60),catName:cat(i.cat).n,color:cat(i.cat).c,icon:ico(cat(i.cat).i,14)}:null;
   const curI=l.find(i=>toMin(i.time)<=nm&&toMin(i.time)+(i.dur||60)>nm),nextI=l.find(i=>toMin(i.time)>nm);
   const cs=getComputedStyle(document.documentElement);
-  D.update({cur:f(curI),next:f(nextI),done:all.filter(i=>isDone(i,k)).length,total:all.length,p1:cs.getPropertyValue('--p1').trim(),p2:cs.getPropertyValue('--p2').trim()})}catch(e){}}
+  let focus=null;if(F&&F.id&&items[F.id]&&!$('focus').hidden){const fi=items[F.id];focus={title:fi.title,mode:F.mode,paused:!F.run,end:F.run?F.end:0,left:F.run?0:Math.ceil(F.left),color:cat(fi.cat).c,icon:ico(cat(fi.cat).i,14)}}
+  D.update({focus,cur:f(curI),next:f(nextI),done:all.filter(i=>isDone(i,k)).length,total:all.length,p1:cs.getPropertyValue('--p1').trim(),p2:cs.getPropertyValue('--p2').trim()})}catch(e){}}
 if(window.lichDesktop){setInterval(pushDesktop,30000);setTimeout(pushDesktop,500);
   window.lichDesktop.onMarkDone((id,k)=>{const it=items[id];if(it&&!isDone(it,k)){save(id,{...it,done:{...(it.done||{}),[k]:true}});toast('Đã hoàn thành “'+it.title+'”',false)}if(cur&&cur.id===id)nextRem()});
   window.lichDesktop.onSnooze((id,k)=>{snoozed.push({id,k,at:Date.now()+5*60000});if(cur&&cur.id===id)nextRem()})}
