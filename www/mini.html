@@ -103,7 +103,7 @@ function render(){
   else if(data.cur){label='Đang diễn ra · còn lại';target=todayAt(data.cur.end);item=data.cur;run=true}
   else if(data.next){label='Tiếp theo · bắt đầu sau';target=todayAt(data.next.time);item=data.next;run=true}
   if(item){
-    const left=target-now;
+    const left=data.focus&&run?(target-now)*(data.focus.spd||1):target-now;
     const lb=document.createElement('div');lb.className='lb'+(run?' run':'');lb.innerHTML='<i></i>';lb.append(label);
     const ck=txt('clock'+(left<=5*60000?' soon':''),fmt(left));
     const r=document.createElement('div');r.className='row';r.append(dotIcon(item),txt('tt',item.title));
