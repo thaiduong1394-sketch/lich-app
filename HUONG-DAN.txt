@@ -1,0 +1,159 @@
+LỊCH CỦA TÔI – APP CÀI ĐẶT CHO PC (.exe), MACBOOK (.dmg) VÀ IPHONE
+=====================================================================
+
+Một mã nguồn chung (thư mục www) tạo ra 3 app:
+  - PC Windows:  file cài đặt  Lich-cua-toi-Setup-1.0.0.exe
+  - MacBook:     file cài đặt  Lich-cua-toi-1.0.0-mac.dmg
+  - iPhone:      cài thẳng từ MacBook qua cáp bằng Xcode
+
+Các app chạy độc lập, không cần Claude, không cần mạng.
+Muốn 3 máy dùng chung lịch: bật Đồng bộ Firebase (Phần D).
+
+
+PHẦN A – TẠO FILE .EXE VÀ .DMG (tự động, miễn phí, không cần cài gì)
+--------------------------------------------------------------------
+GitHub tự đóng gói cho bạn trên máy chủ Windows và Mac của họ.
+
+ 1. Tạo tài khoản github.com.
+ 2. Bấm "New repository", tên: lich-app, chọn Private hoặc Public → Create.
+    (Muốn PC tự cập nhật thì chọn Public; xem Phần E.)
+ 3. Bấm "uploading an existing file" → kéo TẤT CẢ nội dung thư mục
+    lich-app vào (gồm cả thư mục .github, electron, www, build, assets
+    và các file package.json, capacitor.config.json) → Commit changes.
+    Lưu ý: thư mục .github bị ẩn trên Mac. Trong Finder nhấn
+    Cmd + Shift + . (dấu chấm) để hiện ra rồi kéo vào.
+ 4. GitHub tự đóng gói ngay sau khi tải lên (tab "Actions", khoảng 10 phút).
+ 5. Khi xong, file cài đặt nằm trong mục "Releases" (cột bên phải trang
+    repository): Lich-cua-toi-Setup-1.0.0.exe và Lich-cua-toi-1.0.0-mac.dmg.
+
+
+PHẦN B – CÀI LÊN PC VÀ MACBOOK
+-------------------------------
+PC (Windows):
+  Mở Lich-cua-toi-Setup-1.0.0.exe → chọn nơi cài → Cài đặt.
+  Windows có thể báo "Windows đã bảo vệ máy tính" vì app chưa mua chứng
+  chỉ ký số → bấm "Thông tin thêm" → "Vẫn chạy".
+  App có biểu tượng ngoài Desktop và trong Start menu.
+
+MacBook:
+  Mở file .dmg → kéo "Lịch của tôi" vào thư mục Applications.
+  Lần đầu mở, macOS báo không mở được vì app chưa được Apple xác minh →
+  vào Cài đặt hệ thống → Quyền riêng tư & Bảo mật → kéo xuống → "Vẫn mở".
+  (Hoặc chuột phải vào app → Mở → Mở.)
+
+Trên cả hai máy:
+  - Bấm X để đóng: app vẫn chạy ẩn ở khay hệ thống (góc dưới phải trên PC,
+    thanh menu trên Mac) để nhắc lịch đúng giờ. Thoát hẳn: chuột phải biểu
+    tượng ở khay → Thoát.
+  - Muốn app tự mở khi bật máy: chuột phải biểu tượng ở khay →
+    "Khởi động cùng máy".
+
+
+PHẦN C – CÀI THẲNG LÊN IPHONE 12 PRO MAX (làm trên MacBook)
+----------------------------------------------------------
+Apple chỉ cho cài app không qua App Store bằng Xcode trên Mac.
+Cần: MacBook, cáp nối iPhone, một Apple ID (miễn phí).
+
+Chuẩn bị 1 lần:
+ 1. Cài Xcode từ App Store trên Mac (miễn phí, khá nặng).
+ 2. Cài Node.js bản LTS từ nodejs.org.
+ 3. Trên iPhone: Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển
+    → Bật → khởi động lại iPhone. (Mục này hiện ra sau khi nối iPhone
+    với Xcode lần đầu.)
+
+Cài app:
+ 4. Mở Terminal, đi vào thư mục lich-app (gõ "cd " rồi kéo thư mục vào
+    Terminal, Enter). Chạy lần lượt:
+        npm install
+        npm run ios:setup
+        npm run ios:sync
+        npm run ios:open
+ 5. Xcode mở ra. Bên trái bấm "App" → tab "Signing & Capabilities" →
+    Team: "Add an Account…" → đăng nhập Apple ID → chọn "(Personal Team)".
+    Nếu báo trùng Bundle Identifier: đổi thành com.TENBAN.lich.
+ 6. Nối iPhone bằng cáp, mở khoá iPhone, chọn "Tin cậy". Ở thanh trên cùng
+    của Xcode, chọn iPhone của bạn → bấm nút ▶ (Run).
+ 7. Lần đầu, iPhone báo "Nhà phát triển không được tin cậy" →
+    Cài đặt → Cài đặt chung → VPN & Quản lý thiết bị → Apple ID của bạn
+    → Tin cậy. Mở lại app.
+ 8. App hỏi quyền gửi thông báo → Cho phép. Từ đó app đặt sẵn nhắc lịch
+    cho 7 ngày tới, VẪN NHẮC KHI APP ĐÃ ĐÓNG.
+
+Giới hạn của Apple ID miễn phí: app hết hạn sau 7 ngày. Khi đó cắm iPhone
+vào Mac, mở Xcode, bấm ▶ lại (khoảng 1 phút). DỮ LIỆU KHÔNG MẤT.
+Không muốn làm lại mỗi tuần: đăng ký Apple Developer (99 USD/năm), app
+dùng được 1 năm và có thể cài qua TestFlight không cần cáp.
+
+
+PHẦN D – ĐỒNG BỘ 3 MÁY (tuỳ chọn, miễn phí)
+--------------------------------------------
+Làm theo mục "BƯỚC 3 – ĐỒNG BỘ" ở cuối file này. Sau đó trên mỗi app:
+nút Đồng bộ (đám mây) → dán firebaseConfig → đăng nhập CÙNG email.
+
+
+PHẦN E – CẬP NHẬT APP MÀ KHÔNG MẤT DỮ LIỆU
+-------------------------------------------
+Dữ liệu lịch không nằm trong file app:
+  - PC:     %APPDATA%\Lịch của tôi
+  - Mac:    ~/Library/Application Support/Lịch của tôi
+  - iPhone: vùng dữ liệu riêng của app
+Cài bản mới đè lên bản cũ sẽ giữ nguyên lịch, với điều kiện KHÔNG đổi
+"appId": "com.lichcuatoi.app" (và Bundle Identifier trên iPhone).
+
+Mỗi lần có bản mới (ví dụ Claude gửi index.html mới):
+ 1. Thay file www/index.html trên GitHub.
+ 2. Trong package.json tăng "version" (ví dụ 1.0.0 → 1.0.1).
+ 3. PC và Mac:
+    - Cách tự động (repository Public): tạo tag v1.0.1 bằng cách vào
+      Releases → "Draft a new release" → Tag: v1.0.1 → Publish. GitHub tự
+      đóng gói. App trên PC tự tải bản mới và cài khi khởi động lại.
+      Mac: tải file .dmg mới trong Releases, kéo đè vào Applications.
+    - Cách thủ công: chạy lại "Run workflow" (Phần A), tải file mới, cài
+      đè lên. Không cần gỡ bản cũ.
+ 4. iPhone: trên Mac tải thư mục mới về, chạy  npm run ios:sync  rồi bấm ▶
+    trong Xcode.
+
+Các lớp bảo vệ dữ liệu có sẵn trong app:
+  - Tự chuyển đổi dữ liệu khi bản mới đổi cấu trúc, kèm bản sao lưu
+    "trước cập nhật".
+  - Tự sao lưu mỗi ngày (giữ 4 bản), khôi phục trong mục Đồng bộ.
+  - Nút "Tải bản sao lưu" để xuất ra file.
+  - Đồng bộ Firebase: luôn có một bản trên mây.
+
+KHÔNG làm:
+  - Đổi appId / Bundle Identifier.
+  - Gỡ app bằng cách xoá dữ liệu (trên iPhone, xoá app = xoá dữ liệu của
+    app; hãy sao lưu hoặc bật đồng bộ trước).
+
+
+PHẦN F – CHẠY THỬ TRÊN MÁY (không bắt buộc)
+--------------------------------------------
+Có Node.js thì trong thư mục lich-app chạy:
+    npm install
+    npm start          ← mở app máy tính để thử
+    npm run dist:mac   ← tự đóng gói .dmg ngay trên MacBook
+    npm run dist:win   ← tự đóng gói .exe ngay trên PC
+
+
+=====================================================================
+BƯỚC 3 – ĐỒNG BỘ (chi tiết Firebase)
+=====================================================================
+ 1. Vào console.firebase.google.com, đăng nhập Google → "Tạo dự án".
+ 2. Trong dự án: biểu tượng </> (Web) → đặt tên "lich" → Đăng ký.
+    Copy đoạn "const firebaseConfig = { ... }".
+ 3. Build → Authentication → Bắt đầu → Sign-in method → bật
+    "Email/Password" → Lưu.
+ 4. Build → Firestore Database → Tạo → vùng asia-southeast1 → Production.
+ 5. Tab "Rules", thay toàn bộ bằng đoạn sau rồi bấm Publish:
+
+    rules_version = '2';
+    service cloud.firestore {
+      match /databases/{database}/documents {
+        match /users/{uid}/{document=**} {
+          allow read, write: if request.auth != null && request.auth.uid == uid;
+        }
+      }
+    }
+
+ 6. Trong app: Đồng bộ → dán firebaseConfig → Lưu cấu hình → nhập email
+    và mật khẩu → "Tạo tài khoản" (máy đầu tiên) / "Đăng nhập" (2 máy còn lại).

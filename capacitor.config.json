@@ -1,0 +1,14 @@
+{
+  "appId": "com.lichcuatoi.app",
+  "appName": "Lịch của tôi",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#f6f9ff"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#2563ff"
+    }
+  }
+}
