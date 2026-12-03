@@ -517,7 +517,7 @@ try{const v=localStorage.getItem('lich.view');if(['day','week','all'].includes(v
    APP_VERSION: tăng mỗi lần cập nhật giao diện/tính năng.
    DATA_VERSION: chỉ tăng khi đổi cấu trúc dữ liệu, kèm một bước trong MIGRATIONS.
    Không bao giờ đổi tên các khoá lich.* trong localStorage. */
-const APP_VERSION='1.0.2',DATA_VERSION=1;
+const APP_VERSION='1.0.3',DATA_VERSION=1;
 const MIGRATIONS={
   // 2:(items)=>{ for(const it of Object.values(items)) it.newField = it.newField ?? 'mặc định'; },
 };
@@ -1032,7 +1032,7 @@ function showRem(q){const it=items[q.id];if(!it){cur=null;return}cur=q;const c=c
   $('raMore').textContent=rq.length?'+'+rq.length+' nhắc khác đang chờ':'';
   $('raDone').hidden=q.kind==='test';$('raSnooze').hidden=q.kind==='test';
   $('ralert').hidden=false;chime();sysNotify((mins>0?'Sắp tới: ':'Tới giờ: ')+it.title,t+' – '+endT(t,d));
-  if(window.lichDesktop){try{window.lichDesktop.alert({id:q.id,k:q.k,label:$('raKind').textContent,kindText:c.n,title:it.title,time:t,end:endT(t,d),catName:c.n,color:c.c,icon:ico(c.i,20)})}catch(e){}}
+  if(window.lichDesktop){try{window.lichDesktop.alert({force:q.kind==='test',id:q.id,k:q.k,label:$('raKind').textContent,kindText:c.n,title:it.title,time:t,end:endT(t,d),catName:c.n,color:c.c,icon:ico(c.i,20)})}catch(e){}}
 }
 function nextRem(){$('ralert').hidden=true;cur=null;if(rq.length)setTimeout(()=>showRem(rq.shift()),300)}
 $('raX').onclick=nextRem;

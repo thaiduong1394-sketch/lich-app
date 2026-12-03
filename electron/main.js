@@ -1,7 +1,7 @@
 // Lịch của tôi – app máy tính (Windows .exe / macOS .dmg)
 // Dữ liệu lịch nằm trong thư mục dữ liệu người dùng của app (userData),
 // KHÔNG nằm trong thư mục cài đặt, nên cài bản mới đè lên vẫn giữ nguyên lịch.
-const { app, BrowserWindow, Tray, Menu, nativeImage, protocol, net, shell, ipcMain, screen } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, protocol, net, shell, ipcMain, screen, dialog } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -43,7 +43,7 @@ function placeMini(h) {
 
 function createMini() {
   mini = new BrowserWindow({
-    width: MINI_W, height: MINI_H, show: false, frame: false, transparent: true, resizable: false,
+    width: MINI_W, height: MINI_H, show: false, frame: false, transparent: true, backgroundColor: '#00000000', resizable: false,
     minimizable: false, maximizable: false, fullscreenable: false, skipTaskbar: true, alwaysOnTop: true,
     hasShadow: false, focusable: true, title: 'Lịch – cửa sổ nhỏ',
     webPreferences: { preload: PRELOAD, contextIsolation: true, sandbox: true, backgroundThrottling: false }
@@ -76,7 +76,7 @@ function clearAlert() { alertData = null; clearTimeout(alertTimer); refreshMini(
 ipcMain.on('mini:update', (_e, d) => { miniData = d || miniData; sendMini(); });
 ipcMain.on('mini:alert', (_e, d) => {
   if (!d) return;
-  if (mainVisible() && win.isFocused()) return; // đang mở app: popup trong app đã nhắc
+  if (!d.force && mainVisible() && win.isFocused()) return; // đang mở app: popup trong app đã nhắc
   alertData = d;
   clearTimeout(alertTimer);
   alertTimer = setTimeout(clearAlert, 2 * 60 * 1000); // tự thu gọn sau 2 phút
@@ -159,7 +159,8 @@ function buildTrayMenu() {
       checked: login,
       click: item => { app.setLoginItemSettings({ openAtLogin: item.checked, openAsHidden: true }); tray.setContextMenu(buildTrayMenu()); }
     },
-    { label: 'Kiểm tra bản cập nhật', enabled: !!(autoUpdater && app.isPackaged), click: () => autoUpdater.checkForUpdatesAndNotify().catch(() => {}) },
+    { label: 'Hiện cửa sổ nhỏ ngay', click: () => showMini(false) },
+    { label: 'Kiểm tra bản cập nhật', enabled: !!(autoUpdater && app.isPackaged), click: () => checkUpdates(true) },
     { label: 'Phiên bản ' + app.getVersion(), enabled: false },
     { type: 'separator' },
     { label: 'Thoát', click: () => { quitting = true; app.quit(); } }
@@ -199,10 +200,28 @@ app.whenReady().then(() => {
 
   // Tự cập nhật từ GitHub Releases (Windows). Dữ liệu không bị ảnh hưởng.
   if (autoUpdater && app.isPackaged) {
-    autoUpdater.checkForUpdatesAndNotify().catch(() => {});
-    setInterval(() => autoUpdater.checkForUpdatesAndNotify().catch(() => {}), 6 * 3600 * 1000);
+    // App luôn chạy ngầm nên hiếm khi thoát hẳn: tải xong bản mới thì hỏi để khởi động lại ngay
+    autoUpdater.autoInstallOnAppQuit = true;
+    autoUpdater.on('update-downloaded', info => {
+      dialog.showMessageBox({
+        type: 'info', buttons: ['Cập nhật ngay', 'Để sau'], defaultId: 0, cancelId: 1,
+        title: 'Lịch của tôi', message: 'Đã tải xong bản mới ' + (info && info.version ? info.version : ''),
+        detail: 'Bấm "Cập nhật ngay" để khởi động lại app với bản mới. Dữ liệu lịch của bạn giữ nguyên.'
+      }).then(r => { if (r.response === 0) { quitting = true; autoUpdater.quitAndInstall(true, true); } }).catch(() => {});
+    });
+    checkUpdates(false);
+    setInterval(() => checkUpdates(false), 3 * 3600 * 1000);
   }
 });
+
+function checkUpdates(manual) {
+  if (!autoUpdater || !app.isPackaged) return;
+  autoUpdater.checkForUpdates().then(r => {
+    const v = r && r.updateInfo && r.updateInfo.version;
+    if (manual && (!v || v === app.getVersion())) dialog.showMessageBox({ type: 'info', title: 'Lịch của tôi', message: 'Bạn đang dùng bản mới nhất (' + app.getVersion() + ').' });
+    else if (manual) dialog.showMessageBox({ type: 'info', title: 'Lịch của tôi', message: 'Đang tải bản ' + v + '… App sẽ hỏi khi tải xong.' });
+  }).catch(err => { if (manual) dialog.showMessageBox({ type: 'warning', title: 'Lịch của tôi', message: 'Chưa kiểm tra được bản cập nhật.', detail: String(err && err.message || err).slice(0, 300) }); });
+}
 
 app.on('activate', showWindow);
 app.on('before-quit', () => { quitting = true; });
