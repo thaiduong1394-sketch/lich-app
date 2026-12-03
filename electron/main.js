@@ -31,6 +31,7 @@ let mini = null;
 let miniData = { cur: null, next: null, done: 0, total: 0 };
 let alertData = null;
 let alertTimer = null;
+let miniExtra = 0; // chiều cao thêm khi mở phần cài đặt âm thanh trong cửa sổ nhỏ
 const MINI_W = 340, MINI_H = 204, MINI_ALERT_H = 200;
 
 function mainVisible() { return !!(win && win.isVisible() && !win.isMinimized()); }
@@ -59,7 +60,7 @@ function sendMini() { if (mini) mini.webContents.send('mini:data', { ...miniData
 
 function showMini(isAlert) {
   if (!mini) createMini();
-  placeMini(isAlert ? MINI_ALERT_H : MINI_H);
+  placeMini(isAlert ? MINI_ALERT_H : MINI_H + miniExtra);
   sendMini();
   if (!mini.isVisible()) mini.showInactive();
 }
@@ -87,6 +88,10 @@ ipcMain.on('mini:done', (_e, id, k) => { if (win) win.webContents.send('main:mar
 ipcMain.on('mini:snooze', (_e, id, k) => { if (win) win.webContents.send('main:snooze', id, k); clearAlert(); });
 ipcMain.on('mini:dismiss', clearAlert);
 ipcMain.on('mini:hide', () => { hideMini(); });
+ipcMain.on('mini:resize', (_e, extra) => {
+  miniExtra = Math.max(0, Math.min(400, Math.round(+extra) || 0));
+  if (mini && mini.isVisible() && !alertData) placeMini(MINI_H + miniExtra);
+});
 
 let win = null;
 let tray = null;

@@ -13,5 +13,6 @@ contextBridge.exposeInMainWorld('lichDesktop', {
   markDone: (id, k) => ipcRenderer.send('mini:done', id, k),
   snooze: (id, k) => ipcRenderer.send('mini:snooze', id, k),
   dismiss: () => ipcRenderer.send('mini:dismiss'),
-  hide: () => ipcRenderer.send('mini:hide')
+  hide: () => ipcRenderer.send('mini:hide'),
+  resize: extra => ipcRenderer.send('mini:resize', extra)
 });
