@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lịch – cửa sổ nhỏ</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--p1:#2563ff;--p2:#38c6f8;--ink:#0f1b3d;--mut:#5a6b8c;--line:#dce6f7}
+*{box-sizing:border-box;margin:0}
+html,body{background:transparent;overflow:hidden;height:100%}
+body{font:14px/1.35 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);padding:8px;user-select:none}
+.card{height:100%;background:#fff;border-radius:18px;box-shadow:0 10px 30px #0f1b3d40,0 0 0 1px #0f1b3d14;overflow:hidden;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;-webkit-app-region:drag}
+.top b{flex:1;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top small{font-size:12px;opacity:.9;white-space:nowrap}
+.x{-webkit-app-region:no-drag;width:24px;height:24px;border-radius:8px;border:0;background:#ffffff33;color:#fff;cursor:pointer;font-size:13px;line-height:1}
+.x:hover{background:#ffffff55}
+.body{flex:1;padding:10px 12px;display:grid;gap:8px;align-content:start;cursor:pointer}
+.row{display:flex;gap:10px;align-items:center;min-width:0}
+.ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none;color:#fff}
+.tx{min-width:0;flex:1}
+.lb{font-size:12px;font-weight:600;color:var(--mut)}
+.lb.now{color:#16a34a}.lb.soon{color:#ea580c}
+.tt{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm{font-size:12px;color:var(--mut)}
+.sub{opacity:.85}
+.empty{color:var(--mut);font-size:14px;padding:4px 0}
+.acts{display:flex;gap:6px;padding:0 12px 12px}
+.acts button{flex:1;height:32px;border-radius:10px;border:0;font:600 13px/1 inherit;font-family:inherit;cursor:pointer;background:#eef3ff;color:var(--ink)}
+.acts button.pri{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff}
+.alert .top{background:linear-gradient(135deg,#ffb020,#ff6a1a)}
+.alert .tt{font-size:17px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@keyframes pop{0%{transform:scale(.96);opacity:.4}100%{transform:none;opacity:1}}
+.alert .card{animation:pop .35s ease}
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <div class="top"><b id="head">Lịch của tôi</b><small id="prog"></small><button class="x" id="x" title="Ẩn">✕</button></div>
+  <div class="body" id="body" title="Mở Lịch của tôi"></div>
+  <div class="acts" id="acts"></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const D=window.lichDesktop;
+let data=null;
+const pad=n=>String(n).padStart(2,'0');
+const toMin=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const dur=m=>m>=60?Math.floor(m/60)+' giờ'+(m%60?' '+m%60+' phút':''):m+' phút';
+
+function row(it,label,cls){
+  const r=document.createElement('div');r.className='row';
+  const ic=document.createElement('div');ic.className='ic';ic.style.background=it.color||'#2563ff';ic.innerHTML=it.icon||'';
+  const tx=document.createElement('div');tx.className='tx';
+  const lb=document.createElement('div');lb.className='lb'+(cls?' '+cls:'');lb.textContent=label;
+  const tt=document.createElement('div');tt.className='tt';tt.textContent=it.title;
+  const tm=document.createElement('div');tm.className='tm';tm.textContent=it.time+' – '+it.end+(it.catName?' · '+it.catName:'');
+  tx.append(lb,tt,tm);r.append(ic,tx);return r;
+}
+function btn(text,cls,fn){const b=document.createElement('button');b.textContent=text;if(cls)b.className=cls;b.onclick=e=>{e.stopPropagation();fn()};return b}
+
+function render(){
+  if(!data)return;
+  if(data.p1)document.documentElement.style.setProperty('--p1',data.p1);
+  if(data.p2)document.documentElement.style.setProperty('--p2',data.p2);
+  const body=$('body'),acts=$('acts');body.innerHTML='';acts.innerHTML='';
+  const a=data.alert;
+  document.body.classList.toggle('alert',!!a);
+  if(a){
+    $('head').textContent=a.label||'Tới giờ rồi!';$('prog').textContent='';
+    body.append(row(a,a.kindText||'Lịch trình',''));
+    acts.append(btn('Mở app','pri',()=>D.openMain()),btn('Xong','',()=>D.markDone(a.id,a.k)),btn('Nhắc lại 5′','',()=>D.snooze(a.id,a.k)));
+    return;
+  }
+  $('head').textContent='Hôm nay';
+  $('prog').textContent=data.total?data.done+'/'+data.total+' xong':'';
+  const nm=nowMin();
+  if(data.cur){const left=toMin(data.cur.end)-nm;body.append(row(data.cur,'Đang diễn ra · còn '+dur(Math.max(1,left)),'now'))}
+  if(data.next){const until=toMin(data.next.time)-nm;body.append(row(data.next,until<=0?'Sắp bắt đầu':'Tiếp theo · sau '+dur(until),until<=15?'soon':''))}
+  if(!data.cur&&!data.next){const e=document.createElement('div');e.className='empty';e.textContent=data.total?'Hết lịch hôm nay. Nghỉ ngơi thôi!':'Hôm nay chưa có lịch nào.';body.append(e)}
+}
+$('body').onclick=()=>D&&D.openMain();
+$('x').onclick=()=>{if(data&&data.alert)D.dismiss();else D.hide()};
+if(D)D.onData(d=>{data=d;render()});
+setInterval(render,30000);
+}
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 {
   "name": "lich-cua-toi",
   "productName": "Lịch của tôi",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Lên lịch học và làm việc cá nhân",
   "author": "Ban",
   "license": "UNLICENSED",
@@ -63,19 +63,23 @@
         {
           "target": "dmg",
           "arch": [
-            "universal"
+            "arm64",
+            "x64"
           ]
         }
       ],
       "category": "public.app-category.productivity",
       "icon": "build/icon.png",
-      "artifactName": "Lich-cua-toi-${version}-mac.${ext}"
+      "artifactName": "Lich-cua-toi-${version}-mac-${arch}.${ext}"
     },
     "publish": [
       {
         "provider": "github",
         "releaseType": "release"
       }
-    ]
+    ],
+    "dmg": {
+      "title": "Lich cua toi ${version}"
+    }
   }
 }

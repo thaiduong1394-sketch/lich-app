@@ -1,7 +1,8 @@
 // Lịch của tôi – app máy tính (Windows .exe / macOS .dmg)
 // Dữ liệu lịch nằm trong thư mục dữ liệu người dùng của app (userData),
 // KHÔNG nằm trong thư mục cài đặt, nên cài bản mới đè lên vẫn giữ nguyên lịch.
-const { app, BrowserWindow, Tray, Menu, nativeImage, protocol, net, shell } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, protocol, net, shell, ipcMain, screen } = require('electron');
+const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -17,6 +18,75 @@ const ROOT = path.join(__dirname, '..');
 const WWW = path.join(ROOT, 'www');
 const ICON = path.join(ROOT, 'build', 'icon.png');
 const TRAY = path.join(ROOT, 'build', 'tray.png');
+const PRELOAD = path.join(__dirname, 'preload.js');
+
+// Cài đặt riêng của bản máy tính (lưu trong thư mục dữ liệu, giữ qua các bản cập nhật)
+const SETTINGS = () => path.join(app.getPath('userData'), 'desktop-settings.json');
+let settings = { mini: true };
+function loadSettings() { try { settings = { ...settings, ...JSON.parse(fs.readFileSync(SETTINGS(), 'utf8')) }; } catch (e) {} }
+function saveSettings() { try { fs.writeFileSync(SETTINGS(), JSON.stringify(settings)); } catch (e) {} }
+
+// ---------- cửa sổ nhỏ ở góc phải màn hình ----------
+let mini = null;
+let miniData = { cur: null, next: null, done: 0, total: 0 };
+let alertData = null;
+let alertTimer = null;
+const MINI_W = 340, MINI_H = 204, MINI_ALERT_H = 200;
+
+function mainVisible() { return !!(win && win.isVisible() && !win.isMinimized()); }
+
+function placeMini(h) {
+  if (!mini) return;
+  const wa = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
+  mini.setBounds({ x: Math.round(wa.x + wa.width - MINI_W - 12), y: Math.round(wa.y + wa.height - h - 12), width: MINI_W, height: h });
+}
+
+function createMini() {
+  mini = new BrowserWindow({
+    width: MINI_W, height: MINI_H, show: false, frame: false, transparent: true, resizable: false,
+    minimizable: false, maximizable: false, fullscreenable: false, skipTaskbar: true, alwaysOnTop: true,
+    hasShadow: false, focusable: true, title: 'Lịch – cửa sổ nhỏ',
+    webPreferences: { preload: PRELOAD, contextIsolation: true, sandbox: true, backgroundThrottling: false }
+  });
+  mini.setAlwaysOnTop(true, 'floating');
+  if (process.platform === 'darwin') mini.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  mini.loadURL('app://lich/mini.html');
+  mini.webContents.on('did-finish-load', sendMini);
+  mini.on('closed', () => { mini = null; });
+}
+
+function sendMini() { if (mini) mini.webContents.send('mini:data', { ...miniData, alert: alertData }); }
+
+function showMini(isAlert) {
+  if (!mini) createMini();
+  placeMini(isAlert ? MINI_ALERT_H : MINI_H);
+  sendMini();
+  if (!mini.isVisible()) mini.showInactive();
+}
+function hideMini() { if (mini && mini.isVisible()) mini.hide(); }
+
+// Quyết định có hiện cửa sổ nhỏ hay không
+function refreshMini() {
+  if (alertData) return showMini(true);
+  if (settings.mini && !mainVisible()) showMini(false); else hideMini();
+}
+
+function clearAlert() { alertData = null; clearTimeout(alertTimer); refreshMini(); }
+
+ipcMain.on('mini:update', (_e, d) => { miniData = d || miniData; sendMini(); });
+ipcMain.on('mini:alert', (_e, d) => {
+  if (!d) return;
+  if (mainVisible() && win.isFocused()) return; // đang mở app: popup trong app đã nhắc
+  alertData = d;
+  clearTimeout(alertTimer);
+  alertTimer = setTimeout(clearAlert, 2 * 60 * 1000); // tự thu gọn sau 2 phút
+  showMini(true);
+});
+ipcMain.on('mini:open', () => { alertData = null; clearTimeout(alertTimer); showWindow(); });
+ipcMain.on('mini:done', (_e, id, k) => { if (win) win.webContents.send('main:markDone', id, k); clearAlert(); });
+ipcMain.on('mini:snooze', (_e, id, k) => { if (win) win.webContents.send('main:snooze', id, k); clearAlert(); });
+ipcMain.on('mini:dismiss', clearAlert);
+ipcMain.on('mini:hide', () => { hideMini(); });
 
 let win = null;
 let tray = null;
@@ -51,7 +121,8 @@ function createWindow() {
     webPreferences: {
       contextIsolation: true,
       sandbox: true,
-      backgroundThrottling: false // để nhắc lịch vẫn chạy khi cửa sổ thu nhỏ
+      backgroundThrottling: false, // để nhắc lịch vẫn chạy khi cửa sổ thu nhỏ
+      preload: PRELOAD
     }
   });
   win.loadURL('app://lich/index.html');
@@ -68,6 +139,7 @@ function createWindow() {
     if (!quitting) { e.preventDefault(); win.hide(); }
   });
   win.on('closed', () => { win = null; });
+  for (const ev of ['hide', 'minimize', 'show', 'restore', 'focus']) win.on(ev, () => setTimeout(refreshMini, 150));
 }
 
 function buildTrayMenu() {
@@ -75,6 +147,12 @@ function buildTrayMenu() {
   return Menu.buildFromTemplate([
     { label: 'Mở Lịch của tôi', click: showWindow },
     { type: 'separator' },
+    {
+      label: 'Cửa sổ nhỏ ở góc màn hình khi chạy ngầm',
+      type: 'checkbox',
+      checked: settings.mini,
+      click: item => { settings.mini = item.checked; saveSettings(); refreshMini(); tray.setContextMenu(buildTrayMenu()); }
+    },
     {
       label: 'Khởi động cùng máy',
       type: 'checkbox',
@@ -89,6 +167,7 @@ function buildTrayMenu() {
 }
 
 app.whenReady().then(() => {
+  loadSettings();
   // Phục vụ các file trong thư mục www qua app://lich/
   protocol.handle('app', req => {
     const u = new URL(req.url);

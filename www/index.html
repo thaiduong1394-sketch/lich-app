@@ -275,14 +275,60 @@ textarea.f{height:76px;padding:10px 12px;resize:vertical}
 .toast.on{display:flex}.toast{max-width:min(92vw,520px);width:max-content}#tMsg{white-space:pre-line}.toast button{white-space:nowrap;color:#ffc233;font-weight:600;padding:8px}
 .now{color:#ff7a1a}.d.today:not(.sel) b{color:#ff7a1a}
 @media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:active{transform:scale(.985)}}
+/* custom dropdowns */
+select.nat{display:none!important}
+.sel{position:relative;flex:1 1 160px;min-width:0}
+.tools .sel{flex:1 1 170px}
+.selbtn{width:100%;height:48px;border:1.5px solid var(--line);border-radius:14px;padding:0 40px 0 14px;background:var(--card);color:var(--ink);font-size:15px;font-weight:500;text-align:left;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;position:relative;cursor:pointer}
+.selbtn span{overflow:hidden;text-overflow:ellipsis}
+.selbtn::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2.5px solid var(--mut);border-bottom:2.5px solid var(--mut);transform:translateY(-70%) rotate(45deg);transition:transform .15s}
+.selbtn[aria-expanded=true]{border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 15%,transparent)}
+.selbtn[aria-expanded=true]::after{transform:translateY(-25%) rotate(-135deg)}
+.selpop{position:absolute;z-index:60;top:calc(100% + 6px);left:0;min-width:100%;width:max-content;max-width:min(92vw,360px);background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 40px #0f1b3d2e;padding:6px;display:grid;gap:2px;max-height:320px;overflow:auto}
+.selpop[hidden]{display:none}
+.selpop button{display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;padding:11px 12px;border-radius:11px;font-size:15px;color:var(--ink);white-space:nowrap}
+.selpop button:hover,.selpop button.kb{background:var(--panel)}
+.selpop button[aria-selected=true]{color:var(--blue);font-weight:600;background:color-mix(in srgb,var(--blue) 10%,var(--card))}
+.selpop button i{width:18px;height:18px;flex:none;display:grid;place-items:center}
+.selpop button[aria-selected=true] i::after{content:"";width:10px;height:5px;border:2.5px solid currentColor;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-2px)}
+/* week view: one row per day */
+.wtab{overflow:visible}
+.wgrid{display:grid;grid-template-columns:none;gap:8px;min-width:0}
+.wrow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border:1px solid var(--line2);border-radius:18px;padding:10px 12px 10px 10px;box-shadow:var(--sh)}
+.wrow.sel{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 18%,transparent)}
+.wday{display:grid;gap:1px;text-align:left;padding:6px 8px;border-radius:12px;cursor:pointer;color:var(--ink)}
+.wday:hover{background:var(--panel)}
+.wday b{font-size:16px}.wday span{font-size:13px;color:var(--mut)}.wday small{font-size:12px;color:var(--mut);margin-top:2px}
+.wrow.today .wday b{color:#ff7a1a}
+.witems{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;padding-top:2px}
+.witems .wi{display:flex;align-items:baseline;gap:8px;width:auto;max-width:100%;margin:0;padding:8px 12px;border-radius:12px;font-size:14px;line-height:1.3;text-align:left}
+.witems .wi b{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:13px}
+.witems .wi b span{display:inline}
+.witems .wi .wt{overflow-wrap:anywhere}
+.witems .wempty{padding:8px 4px;font-size:14px;color:var(--mut)}
+@media(max-width:600px){.wrow{grid-template-columns:1fr;gap:6px}.wday{grid-auto-flow:column;justify-content:start;align-items:baseline;gap:8px}}
+/* month/year quick picker */
+#mTitle{cursor:pointer;padding:6px 10px;border-radius:10px;display:flex;align-items:center;gap:6px}
+#mTitle:hover{background:var(--panel)}
+#mTitle::after{content:"";width:6px;height:6px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:translateY(-2px) rotate(45deg)}
+#mTitle[aria-expanded=true]::after{transform:translateY(1px) rotate(-135deg)}
+.mpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-top:6px}
+.mpick[hidden]{display:none}
+.mgrid[hidden]{display:none}
+.mpick button{height:46px;border-radius:12px;font-size:15px;font-weight:500;color:var(--ink)}
+.mpick button:hover{background:var(--panel)}
+.mpick button.cur{color:#ff7a1a;font-weight:700}
+.mpick button.on{background:var(--gb);color:#fff;font-weight:600}
+.mpick .mtoday{grid-column:1/-1;height:40px;color:var(--blue);font-weight:600;background:var(--panel)}
 </style>
 </head>
 <body>
 <div class="app">
   <aside>
     <div class="box">
-      <div class="mhead"><button class="nav" id="mPrev" aria-label="Tháng trước">‹</button><h3 id="mTitle" style="margin:0"></h3><button class="nav" id="mNext" aria-label="Tháng sau">›</button></div>
+      <div class="mhead"><button class="nav" id="mPrev" aria-label="Tháng trước">‹</button><h3 id="mTitle" style="margin:0" role="button" tabindex="0" aria-expanded="false" aria-label="Chọn nhanh tháng và năm"></h3><button class="nav" id="mNext" aria-label="Tháng sau">›</button></div>
       <div class="mgrid" id="month"></div>
+      <div class="mpick" id="mpick" hidden></div>
     </div>
     <div class="box"><div class="bh"><h3>Tuần này</h3><button class="lnk" data-cats="1">Quản lý loại</button></div><div id="sum"></div></div>
   </aside>
@@ -471,7 +517,7 @@ try{const v=localStorage.getItem('lich.view');if(['day','week','all'].includes(v
    APP_VERSION: tăng mỗi lần cập nhật giao diện/tính năng.
    DATA_VERSION: chỉ tăng khi đổi cấu trúc dữ liệu, kèm một bước trong MIGRATIONS.
    Không bao giờ đổi tên các khoá lich.* trong localStorage. */
-const APP_VERSION='1.0.0',DATA_VERSION=1;
+const APP_VERSION='1.0.2',DATA_VERSION=1;
 const MIGRATIONS={
   // 2:(items)=>{ for(const it of Object.values(items)) it.newField = it.newField ?? 'mặc định'; },
 };
@@ -674,6 +720,8 @@ function render(){
   $('qc').innerHTML=Object.entries(CATS).map(([k,c])=>`<button type="button" class="chip" data-qc="${k}" aria-pressed="${k===qcat}" style="${k===qcat?`background:${c.c}`:''}"><span style="color:${k===qcat?'#fff':c.c};display:flex">${ico(c.i)}</span>${esc(c.n)}</button>`).join('')+`<button type="button" class="chip add" data-cats="1">+ Thêm loại</button>`;$('qdot').innerHTML=ico(cat(qcat).i,18);$('qdot').style.color=cat(qcat).c;
   const ac=$('ac'),av=ac.value;ac.innerHTML='<option value="">Tất cả loại</option>'+Object.entries(CATS).map(([k,c])=>`<option value="${k}">${esc(c.n)}</option>`).join('');ac.value=CATS[av]?av:'';
   renderSide(w0);
+  if(typeof refreshSelects==='function')refreshSelects();
+  if(window.lichDesktop&&typeof pushDesktop==='function')pushDesktop();
   if(LN)scheduleNative();
   for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-selected',b.dataset.view===view);
   $('dayView').hidden=view!=='day';$('weekView').hidden=view!=='week';$('allView').hidden=view!=='all';
@@ -684,8 +732,9 @@ const tint=c=>`color-mix(in srgb, ${c} 15%, var(--card))`;
 function renderWeek(w0){
   const tk=today();
   $('wgrid').innerHTML=Array.from({length:7},(_,i)=>{const k=add(w0,i),x=parse(k),l=dayItems(k);
-    return`<div class="wcol${k===sel?' sel':''}${k===tk?' today':''}"><h4><button data-day="${k}" data-open="1" style="all:unset;cursor:pointer">${DS[x.getDay()]}</button><span>${x.getDate()}/${x.getMonth()+1}</span></h4>
-    ${l.length?l.map(it=>{const c=cat(it.cat).c;return`<button class="wi${isDone(it,k)?' dn':''}" data-wedit="${esc(it.id)}" data-k="${k}" style="background:${tint(c)};color:var(--ink)"><b style="color:${c}"><span class="wic">${ico(cat(it.cat).i,12)}</span>${it.time?esc(it.time)+(it.dur?`<span>–${endT(it.time,it.dur)}</span>`:''):'Trong ngày'}</b>${esc(it.title)}</button>`}).join(''):'<div class="wempty">Trống</div>'}</div>`}).join('');
+    const mins=l.reduce((a,it)=>a+(it.time?(it.dur||60):0),0),dn=l.filter(it=>isDone(it,k)).length;
+    return`<div class="wrow${k===sel?' sel':''}${k===tk?' today':''}"><button class="wday" data-day="${k}" data-open="1"><b>${DOW[x.getDay()]}</b><span>${x.getDate()}/${x.getMonth()+1}${k===tk?' · Hôm nay':''}</span>${l.length?`<small>${dn}/${l.length} xong${mins?' · '+fmtDur(mins):''}</small>`:''}</button>
+    <div class="witems">${l.length?l.map(it=>{const c=cat(it.cat).c;return`<button class="wi${isDone(it,k)?' dn':''}" data-wedit="${esc(it.id)}" data-k="${k}" style="background:${tint(c)};color:var(--ink)"><b style="color:${c}">${ico(cat(it.cat).i,13)}${it.time?esc(it.time)+(it.dur?`<span>–${endT(it.time,it.dur)}</span>`:''):'Trong ngày'}</b><span class="wt">${esc(it.title)}</span></button>`}).join(''):'<div class="wempty">Trống</div>'}</div></div>`}).join('');
 }
 const fmtD=k=>{const x=parse(k);return DS[x.getDay()]+', '+x.getDate()+'/'+(x.getMonth()+1)+'/'+x.getFullYear()};
 function nextOcc(it){const tk=today();if(!it.rep||it.rep==='none')return it.date;let k=it.date>tk?it.date:tk;for(let i=0;i<8;i++){if(occurs(it,k))return k;k=add(k,1)}return k}
@@ -708,9 +757,14 @@ function renderAll(){
     :`<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:30px">${all?'Không có lịch nào khớp bộ lọc':'Chưa có lịch nào. Bấm + để thêm.'}</td></tr>`}</tbody>`;
   for(const td of $('atbl').querySelectorAll('tbody td'))if(!td.colSpan||td.colSpan===1)td.dataset.l=H[td.cellIndex][1];
 }
+let mp={open:false,y:0};
+function renderPick(){const[y,m]=mon.split('-').map(Number),now=new Date();
+  $('mTitle').textContent='Năm '+mp.y;$('mTitle').setAttribute('aria-expanded','true');
+  $('mpick').innerHTML=Array.from({length:12},(_,i)=>`<button type="button" data-pm="${i+1}" class="${mp.y===y&&i+1===m?'on':''}${mp.y===now.getFullYear()&&i===now.getMonth()?' cur':''}">Th ${i+1}</button>`).join('')+'<button type="button" class="mtoday" data-pm="now">Về tháng này</button>'}
 function renderSide(w0){
   const [y,m]=mon.split('-').map(Number),first=new Date(y,m-1,1),st=add(key(first),-((first.getDay()+6)%7)),tk=today();
-  $('mTitle').textContent='Tháng '+m+', '+y;
+  $('month').hidden=mp.open;$('mpick').hidden=!mp.open;
+  if(mp.open)renderPick();else{$('mTitle').textContent='Tháng '+m+', '+y;$('mTitle').setAttribute('aria-expanded','false')}
   let g=['T2','T3','T4','T5','T6','T7','CN'].map(s=>`<span>${s}</span>`).join('');
   for(let i=0;i<42;i++){const k=add(st,i),x=parse(k);
     g+=`<button data-day="${k}" class="${x.getMonth()!==m-1?'o ':''}${k===tk?'t ':''}${k===sel?'s ':''}${dayItems(k).length?'h':''}">${x.getDate()}</button>`}
@@ -800,7 +854,7 @@ function openSheet(id,urgent){
   $('fT').value=it?it.title:'';$('fD').value=it?(it.rep&&it.rep!=='none'?sel:it.date):sel;$('fH').value=t;$('wheel').hidden=true;timeUI();
   $('fM').value=String(it?it.dur||60:urgent?30:60);$('fR').value=it?it.rep||'none':'none';$('fN').value=it?it.note||'':'';$('dwheel').hidden=true;durUI();
   $('fD').disabled=!!(it&&it.rep&&it.rep!=='none');
-  wdays=it&&Array.isArray(it.days)?[...it.days]:[parse(sel).getDay()];wk();
+  wdays=it&&Array.isArray(it.days)?[...it.days]:[parse(sel).getDay()];wk();refreshSelects();
   fsubs=it&&Array.isArray(it.sub)?it.sub.map(x=>({...x})):[];renderSubs();$('fSi').value='';$('sDup').style.display=it?'':'none';
   fcat=it?it.cat:urgent&&CATS.lam?'lam':qcat;segs();timeUI();$('scrim').classList.add('on');setTimeout(()=>$('fT').focus(),50);
 }
@@ -870,8 +924,12 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='n'||e.key==='N'){e.preventDefault();openSheet()}else if(e.key==='t'||e.key==='T')go(today());
 });
 $('wPrev').onclick=()=>go(add(sel,-7));$('wNext').onclick=()=>go(add(sel,7));$('goToday').onclick=()=>go(today());
-$('mPrev').onclick=()=>{const[y,m]=mon.split('-').map(Number);mon=key(new Date(y,m-2,1)).slice(0,7);render()};
-$('mNext').onclick=()=>{const[y,m]=mon.split('-').map(Number);mon=key(new Date(y,m,1)).slice(0,7);render()};
+$('mTitle').onclick=()=>{mp.open=!mp.open;mp.y=+mon.slice(0,4);render()};
+$('mTitle').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('mTitle').click()}};
+$('mpick').addEventListener('click',e=>{const b=e.target.closest('[data-pm]');if(!b)return;
+  if(b.dataset.pm==='now'){mon=today().slice(0,7)}else mon=mp.y+'-'+pad(+b.dataset.pm);mp.open=false;render()});
+$('mPrev').onclick=()=>{if(mp.open){mp.y--;render();return}const[y,m]=mon.split('-').map(Number);mon=key(new Date(y,m-2,1)).slice(0,7);render()};
+$('mNext').onclick=()=>{if(mp.open){mp.y++;render();return}const[y,m]=mon.split('-').map(Number);mon=key(new Date(y,m,1)).slice(0,7);render()};
 // swipe days on phone
 let sx=null;$('list').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
 $('list').addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>70)go(add(sel,dx<0?1:-1));sx=null});
@@ -974,6 +1032,7 @@ function showRem(q){const it=items[q.id];if(!it){cur=null;return}cur=q;const c=c
   $('raMore').textContent=rq.length?'+'+rq.length+' nhắc khác đang chờ':'';
   $('raDone').hidden=q.kind==='test';$('raSnooze').hidden=q.kind==='test';
   $('ralert').hidden=false;chime();sysNotify((mins>0?'Sắp tới: ':'Tới giờ: ')+it.title,t+' – '+endT(t,d));
+  if(window.lichDesktop){try{window.lichDesktop.alert({id:q.id,k:q.k,label:$('raKind').textContent,kindText:c.n,title:it.title,time:t,end:endT(t,d),catName:c.n,color:c.c,icon:ico(c.i,20)})}catch(e){}}
 }
 function nextRem(){$('ralert').hidden=true;cur=null;if(rq.length)setTimeout(()=>showRem(rq.shift()),300)}
 $('raX').onclick=nextRem;
@@ -1014,7 +1073,7 @@ function renderRem(){renderDesk();$('rOn').checked=R.on;$('rSound').checked=R.so
   $('rBefore').innerHTML=[0,5,10,15,30].map(m=>`<button type="button" data-rb="${m}" aria-pressed="${m===R.before}" style="${m===R.before?'background:var(--blue)':''}">${m?m+' phút':'Đúng giờ'}</button>`).join('');
   const hasN='Notification'in window&&!CAP;let sys='';
   if(LN)sys='<button type="button" class="btn" id="lnAsk" style="width:100%">Kiểm tra quyền thông báo của iPhone</button><p class="hint" style="margin:6px 0 0">App iPhone đặt sẵn nhắc cho 7 ngày tới – vẫn nhắc khi app đã đóng.</p>';
-  if(LN){}else if(ELECTRON)sys='<p class="hint" style="margin:0">Thông báo của máy tính: đã bật. App chạy ẩn ở khay hệ thống / Dock để vẫn nhắc khi bạn đóng cửa sổ.</p>';
+  if(LN){}else if(ELECTRON)sys='<p class="hint" style="margin:0">Thông báo của máy tính: đã bật. Khi bạn đóng hoặc thu nhỏ app, một cửa sổ nhỏ ở góc phải màn hình hiện việc đang làm và việc tiếp theo, tới giờ sẽ nhắc ngay tại đó. Bật/tắt cửa sổ nhỏ: chuột phải biểu tượng app ở khay hệ thống (thanh menu trên Mac).</p>';
   else if(hasN&&Notification.permission==='granted')sys='<p class="hint" style="margin:0">Thông báo hệ thống: đã bật – sẽ hiện cả khi bạn đang ở tab khác.</p>';
   else if(hasN&&Notification.permission!=='denied')sys='<button type="button" class="btn" id="rAsk" style="width:100%">Bật thông báo hệ thống (khi ở tab khác)</button>';
   $('rSys').innerHTML=sys;$('remIco').innerHTML=ico('bell',18);$('remBtn').style.opacity=R.on?1:.5}
@@ -1029,6 +1088,17 @@ $('rSound').onchange=()=>{R.sound=$('rSound').checked;saveR()};
 $('rTest').onclick=()=>{const l=dayItems(sel);const it=l[0]||Object.values(items)[0];$('rScrim').classList.remove('on');
   if(!it){toast('Hãy thêm một việc trước để thử thông báo',false);return}rq=[];showRem({id:l[0]?l[0].id:Object.keys(items)[0],k:sel,kind:'test'})};
 renderRem();setInterval(remCheck,15000);setTimeout(remCheck,1500);
+/* ---------- cửa sổ nhỏ ở góc màn hình (bản máy tính) ---------- */
+function pushDesktop(){const D=window.lichDesktop;if(!D)return;try{
+  const k=today(),nm=new Date().getHours()*60+new Date().getMinutes(),all=dayItems(k);
+  const l=all.filter(i=>i.time&&!isDone(i,k)).sort((a,b)=>toMin(a.time)-toMin(b.time));
+  const f=i=>i?{id:i.id,title:i.title,time:i.time,end:endT(i.time,i.dur||60),catName:cat(i.cat).n,color:cat(i.cat).c,icon:ico(cat(i.cat).i,20)}:null;
+  const curI=l.find(i=>toMin(i.time)<=nm&&toMin(i.time)+(i.dur||60)>nm),nextI=l.find(i=>toMin(i.time)>nm);
+  const cs=getComputedStyle(document.documentElement);
+  D.update({cur:f(curI),next:f(nextI),done:all.filter(i=>isDone(i,k)).length,total:all.length,p1:cs.getPropertyValue('--p1').trim(),p2:cs.getPropertyValue('--p2').trim()})}catch(e){}}
+if(window.lichDesktop){setInterval(pushDesktop,30000);setTimeout(pushDesktop,500);
+  window.lichDesktop.onMarkDone((id,k)=>{const it=items[id];if(it&&!isDone(it,k)){save(id,{...it,done:{...(it.done||{}),[k]:true}});toast('Đã hoàn thành “'+it.title+'”',false)}if(cur&&cur.id===id)nextRem()});
+  window.lichDesktop.onSnooze((id,k)=>{snoozed.push({id,k,at:Date.now()+5*60000});if(cur&&cur.id===id)nextRem()})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)remCheck()});
 
 /* ---------- sync & backup sheet ---------- */
@@ -1106,6 +1176,35 @@ $('mClose').onclick=()=>$('mScrim').classList.remove('on');
 $('mScrim').addEventListener('click',e=>{if(e.target.id==='mScrim'){$('mScrim').classList.remove('on');return}
   const b=e.target.closest('[data-pick]');if(b){applyMood(b.dataset.pick,true);renderMoods()}});
 try{applyMood(localStorage.getItem('lich.mood')||'sunny')}catch(e){applyMood('sunny')}
+
+/* ---------- custom dropdowns ---------- */
+const SELS=[];
+function enhanceSelect(sel){if(!sel||sel.dataset.enh)return;sel.dataset.enh='1';sel.classList.add('nat');
+  const wrap=document.createElement('div');wrap.className='sel';
+  const btn=document.createElement('button');btn.type='button';btn.className='selbtn';btn.setAttribute('aria-haspopup','listbox');btn.setAttribute('aria-expanded','false');
+  if(sel.getAttribute('aria-label'))btn.setAttribute('aria-label',sel.getAttribute('aria-label'));
+  btn.innerHTML='<span></span>';const pop=document.createElement('div');pop.className='selpop';pop.setAttribute('role','listbox');pop.hidden=true;
+  wrap.append(btn,pop);sel.after(wrap);
+  const label=()=>{const o=sel.options[sel.selectedIndex];btn.firstChild.textContent=o?o.textContent:''};
+  let kb=-1;
+  const close=()=>{pop.hidden=true;btn.setAttribute('aria-expanded','false')};
+  const open=()=>{for(const x of SELS)if(x.close&&x.sel!==sel)x.close();
+    pop.innerHTML=[...sel.options].map((o,i)=>`<button type="button" role="option" data-i="${i}" aria-selected="${i===sel.selectedIndex}">${esc(o.textContent)}<i></i></button>`).join('');
+    kb=sel.selectedIndex;pop.hidden=false;btn.setAttribute('aria-expanded','true');const cur=pop.children[kb];if(cur)cur.scrollIntoView({block:'nearest'})};
+  const pick=i=>{if(i<0||i>=sel.options.length)return;const changed=sel.selectedIndex!==i;sel.selectedIndex=i;label();close();btn.focus();
+    if(changed){sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))}};
+  btn.addEventListener('click',e=>{e.preventDefault();pop.hidden?open():close()});
+  pop.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){e.preventDefault();pick(+b.dataset.i)}});
+  btn.addEventListener('keydown',e=>{
+    if(pop.hidden){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();open()}return}
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();return}
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();kb=Math.max(0,Math.min(sel.options.length-1,kb+(e.key==='ArrowDown'?1:-1)));
+      [...pop.children].forEach((c,j)=>c.classList.toggle('kb',j===kb));pop.children[kb]&&pop.children[kb].scrollIntoView({block:'nearest'})}
+    else if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(kb)}});
+  SELS.push({sel,label,close});label()}
+function refreshSelects(){for(const x of SELS)x.label()}
+document.addEventListener('click',e=>{if(!e.target.closest('.sel'))for(const x of SELS)x.close()},true);
+['ac','ak','as','fR'].forEach(id=>enhanceSelect($(id)));
 
 /* ---------- category manager ---------- */
 let cEdit=null,cCol=PAL[0],cIco='star';
