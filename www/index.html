@@ -67,13 +67,18 @@ header.top>*{position:relative;z-index:1}
 .clk{display:flex;align-items:center;gap:14px;margin:0 0 8px;color:#fff}
 .clkm{display:flex;align-items:baseline;gap:4px;font-weight:700;font-size:clamp(58px,16vw,96px);line-height:.95;letter-spacing:-.03em;font-variant-numeric:tabular-nums;text-shadow:0 2px 16px #0a1f6a45}
 .clkm small{font-size:.38em;opacity:.85;font-weight:600;letter-spacing:0}
+.dg{display:inline-block;width:.64em;text-align:center;font-style:normal}.clkm small .dg{width:.62em}
+header.top>.clkb{position:absolute;top:14px;right:14px;z-index:2}
+header.top>.clks{right:64px;width:auto;min-width:50px;padding:0 12px;border-radius:999px;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
 .clkb{width:42px;height:42px;border-radius:50%;background:#ffffff2e;color:#fff;display:grid;place-items:center;flex:none}
 .clkb:hover{background:#ffffff48}.clkb[aria-pressed=false]{opacity:.7}
 .clkbar{height:4px;border-radius:4px;background:#ffffff33;margin:0 0 12px;overflow:hidden;max-width:380px}.clkbar i{display:block;height:100%;background:#ffd25a;width:0;transition:width 1s linear}
 h1{margin:0;font-size:clamp(30px,5vw,44px);line-height:1.05;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
 .prog{display:flex;align-items:center;gap:10px;font-size:14px;color:#e3eeff;position:relative;z-index:1}
 .ring{width:58px;height:58px;display:block}
-.rg{position:relative}.rg b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:700}
+.clkm{white-space:nowrap}
+@media(max-width:480px){header.top{min-height:200px}header.top>.prog,header.top>.wkr{position:absolute;bottom:50px}header.top>.wkr{right:14px;margin:0}header.top>.prog{right:84px}header.top>div:first-child{width:100%}}
+.wkr{display:flex;flex-direction:column;align-items:center;gap:2px;color:#e3eeff;font-size:11px;font-weight:600;margin-left:4px}.wkr small{font-size:11px}.wkr .rg b{font-size:13px}.wkr:hover .rg{transform:scale(1.05)}.rg{position:relative}.rg b{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:700}
 header.top{flex-wrap:nowrap;align-items:center}
 @media(max-width:600px){.prog span{display:none}header.top::after{width:110px;height:110px;right:-40px;top:-46px}}
 .sync{font-size:13px;color:#e3eeff;display:flex;align-items:center;gap:6px;margin:8px 0 0}
@@ -285,7 +290,9 @@ textarea.f{height:76px;padding:10px 12px;resize:vertical}
 .flen button{height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600}
 .flen button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .pc{border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:14px;display:grid;gap:10px}.pc h3{margin:0;font-size:17px}.pl{display:grid;gap:6px}.pr{display:grid;grid-template-columns:98px 1fr;gap:8px;font-size:14px;align-items:center}.pr b{font-variant-numeric:tabular-nums}.pr.fx{color:var(--mut)}.pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}.pwarn{margin:0;font-size:13px;color:#b45309;background:#fff4e0;border-radius:10px;padding:8px 10px}.pfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--mut)}.pfoot .btn{height:42px}.pfoot .btn[disabled]{opacity:.4}
-.ftk{display:flex;align-items:center;gap:5px}.ftk svg{width:15px;height:15px}.fspd{align-items:center}.fspd button{height:30px;padding:0 10px;font-size:12px}.fspl{font-size:12px;font-weight:600;color:var(--mut);width:100%;text-align:center}
+.ftk{display:flex;align-items:center;gap:5px}.ftk svg{width:15px;height:15px}.sndl{display:grid;gap:8px}.sndl button{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);text-align:left;color:var(--ink)}.sndl small{display:block;color:var(--mut);font-size:13px;margin-top:2px}.sndl button[aria-pressed=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--card))}.sndl button i{width:18px;height:18px;flex:none}.sndl button[aria-pressed=true] i::after{content:"";display:block;width:10px;height:5px;border:2.5px solid var(--blue);border-top:0;border-right:0;transform:rotate(-45deg) translate(2px,2px)}
+#sndVol button[aria-pressed=true]{background:var(--blue)}
+.fspd{align-items:center}.fspd button{height:30px;padding:0 10px;font-size:12px}.fspl{font-size:12px;font-weight:600;color:var(--mut);width:100%;text-align:center}
 .fbtns{display:flex;gap:8px;width:100%}.fbtns .btn{flex:1}.fgo{flex:1.4!important}
 .fstat{margin:0;color:var(--mut);font-size:14px}
 .xs{max-width:460px}
@@ -362,8 +369,8 @@ select.nat{display:none!important}
   </aside>
   <main>
     <header class="top">
-      <div><div class="clk" id="clk" role="timer" aria-label="Đồng hồ"><div class="clkm"><span id="clkT">--:--</span><small id="clkS">:--</small></div><button type="button" class="clkb" id="clkSnd" aria-label="Tiếng tích tắc"></button></div><div class="clkbar"><i id="clkB"></i></div><div class="dow" id="dow"></div><h1 id="title">Hôm nay</h1><p class="sync" id="sync"><i></i><span>Đang mở…</span></p></div>
-      <div class="prog" id="prog"></div>
+      <div><div class="clk" id="clk" role="timer" aria-label="Đồng hồ"><div class="clkm"><span id="clkT">--:--</span><small id="clkS">:--</small></div></div><div class="clkbar"><i id="clkB"></i></div><div class="dow" id="dow"></div><h1 id="title">Hôm nay</h1><p class="sync" id="sync"><i></i><span>Đang mở…</span></p></div>
+      <button type="button" class="clkb clks" id="clkSpd" aria-label="Tốc độ đếm nhịp" title="Tốc độ đếm nhịp"></button><button type="button" class="clkb" id="clkSnd" aria-label="Tiếng tích tắc"></button><div class="prog" id="prog"></div><button type="button" class="wkr" id="wkRing" aria-label="Thời gian trong tuần"></button>
     </header>
     <div class="tbar">
       <div class="tabs" role="tablist" aria-label="Chế độ xem">
@@ -480,6 +487,24 @@ select.nat{display:none!important}
     <div id="pRes" style="display:grid;gap:12px"></div>
   </div>
 </div>
+<div class="scrim" id="wkScrim">
+  <div class="sheet" style="max-width:480px">
+    <div class="bh"><h2>Thời gian trong tuần</h2><button type="button" class="nav" id="wkClose" aria-label="Đóng">✕</button></div>
+    <p class="hint" id="wkSub" style="margin:0"></p>
+    <div id="wkChart" style="max-width:340px;width:100%;margin:0 auto"></div>
+    <div id="wkInfo" class="chk" style="display:block;line-height:1.6"></div>
+    <div><div class="lbl">Tỉ lệ theo loại việc</div><div id="wkCats" style="display:grid;gap:10px"></div></div>
+  </div>
+</div>
+<div class="scrim" id="sndScrim" style="z-index:45">
+  <div class="sheet" style="max-width:460px">
+    <div class="bh"><h2>Âm thanh đồng hồ</h2><button type="button" class="nav" id="sndClose" aria-label="Đóng">✕</button></div>
+    <label class="chk"><input type="checkbox" id="sndOn">Bật tiếng tích tắc</label>
+    <div><div class="lbl">Âm lượng</div><div class="seg" id="sndVol"></div></div>
+    <div><div class="lbl">Chọn âm thanh (bấm để nghe thử)</div><div class="sndl" id="sndList"></div></div>
+    <p class="hint" style="margin:0">Âm được tạo ngay trong app, không cần mạng. Dùng chung cho đồng hồ lớn và đồng hồ tập trung; nhịp nhanh hay chậm theo mức tốc độ đang chọn.</p>
+  </div>
+</div>
 <div class="ralert" id="ralert" hidden role="alertdialog" aria-live="assertive">
   <div class="rtop"><span class="ricon" id="raIco"></span><div class="rtx"><div class="rkind" id="raKind"></div><div class="rttl" id="raTtl"></div><div class="rtime" id="raTime"></div></div><button class="nav" id="raX" aria-label="Đóng">✕</button></div>
   <div class="racts"><button class="btn pri" id="raFocus">Bắt đầu tập trung</button><button class="btn" id="raDone">Xong</button><button class="btn" id="raSnooze">Nhắc lại 5 phút</button></div>
@@ -564,7 +589,7 @@ try{const v=localStorage.getItem('lich.view');if(['day','week','all'].includes(v
    APP_VERSION: tăng mỗi lần cập nhật giao diện/tính năng.
    DATA_VERSION: chỉ tăng khi đổi cấu trúc dữ liệu, kèm một bước trong MIGRATIONS.
    Không bao giờ đổi tên các khoá lich.* trong localStorage. */
-const APP_VERSION='1.0.6',DATA_VERSION=1;
+const APP_VERSION='1.0.7',DATA_VERSION=1;
 const MIGRATIONS={
   // 2:(items)=>{ for(const it of Object.values(items)) it.newField = it.newField ?? 'mặc định'; },
 };
@@ -733,6 +758,7 @@ function render(){
   $('title').textContent=d.getDate()+' tháng '+(d.getMonth()+1)+(d.getFullYear()!==new Date().getFullYear()?', '+d.getFullYear():'');
   const dn=list.filter(i=>isDone(i,sel)).length;
   $('prog').innerHTML=list.length?`<div class="rg">${ring(dn,list.length)}<b>${dn}/${list.length}</b></div><span>việc<br>đã xong</span>`:'';
+  wkRingDraw();
   $('goToday').style.display=sel===tk?'none':'';
   $('fixDay').hidden=!hasOverlap(sel);
   // week strip
@@ -997,13 +1023,33 @@ const F={id:null,k:null,mode:'focus',len:25,left:1500,end:0,run:false,t:0,ctx:nu
 const SPEEDS=[.5,1,1.5,2,3];
 const SPK={on:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',off:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>'};
 let TICK=true,tkAlt=0;try{if(localStorage.getItem('lich.tick')==='0')TICK=false}catch(e){}
-function tickSound(){if(!TICK||!F.ctx||F.ctx.state!=='running')return;try{const c=F.ctx,o=c.createOscillator(),g=c.createGain(),t=c.currentTime;tkAlt^=1;
-  o.type='square';o.frequency.value=tkAlt?1500:1100;o.connect(g);g.connect(c.destination);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.06,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.04);o.start(t);o.stop(t+.05)}catch(e){}}
+const SNDS=[{id:'clock',n:'Đồng hồ tích tắc',d:'Nhịp kim đồng hồ quen thuộc'},{id:'mo',n:'Gõ mõ',d:'Trầm ấm, đều đặn, hợp để tĩnh tâm'},{id:'tre',n:'Gõ tre',d:'Giòn và nhẹ như tiếng ống tre'},{id:'drop',n:'Giọt nước',d:'Trong trẻo, mềm tai'},{id:'bell',n:'Chuông nhỏ',d:'Ngân nhẹ, dịu'},{id:'stone',n:'Gõ đá',d:'Khô, êm, không chói'}];
+let SND='clock',VOL=2,noiseBuf=null;
+try{const v=localStorage.getItem('lich.snd');if(SNDS.some(x=>x.id===v))SND=v;const vo=+localStorage.getItem('lich.vol');if([1,2,3].includes(vo))VOL=vo}catch(e){}
+function playSnd(id){try{const c=F.ctx;if(!c||c.state!=='running')return;const t=c.currentTime,vm=[0,.55,1,1.7][VOL];tkAlt^=1;
+  const env=(g,a,pk,dec)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,pk*vm),t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dec)};
+  const osc=(type,f0,f1,dur,pk,dec,a=.004)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1&&f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur);o.connect(g);g.connect(c.destination);env(g,a,pk,dec);o.start(t);o.stop(t+a+dec+.05)};
+  const noise=(type,f,q,pk,dec)=>{if(!noiseBuf){noiseBuf=c.createBuffer(1,c.sampleRate*.2,c.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+    const n=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();n.buffer=noiseBuf;fl.type=type;fl.frequency.value=f;fl.Q.value=q;n.connect(fl);fl.connect(g);g.connect(c.destination);env(g,.002,pk,dec);n.start(t);n.stop(t+dec+.05)};
+  if(id==='mo'){osc('sine',640,470,.06,.5,.2);osc('triangle',1280,940,.05,.12,.08);noise('bandpass',900,2,.08,.03)}
+  else if(id==='tre'){const f=tkAlt?1300:1150;osc('sine',f,f*.72,.05,.34,.12);noise('bandpass',2200,5,.22,.04)}
+  else if(id==='drop'){osc('sine',700,1500,.08,.4,.14,.006)}
+  else if(id==='bell'){osc('sine',1320,0,0,.22,.6);osc('sine',1980,0,0,.08,.35);osc('sine',2640,0,0,.04,.2)}
+  else if(id==='stone'){noise('lowpass',1400,1,.5,.035);osc('sine',tkAlt?320:270,0,0,.3,.07)}
+  else{osc('square',tkAlt?1500:1100,0,0,.06,.04)}}catch(e){}}
+function tickSound(){if(!TICK)return;playSnd(SND)}
+function sndPreview(id){if(!F.ctx){try{F.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(F.ctx&&F.ctx.state==='suspended')F.ctx.resume().catch(()=>{});setTimeout(()=>playSnd(id),20)}
+function sndRender(){$('sndOn').checked=TICK;
+  $('sndVol').innerHTML=[[1,'Nhỏ'],[2,'Vừa'],[3,'To']].map(([v,n])=>`<button type="button" data-svol="${v}" aria-pressed="${v===VOL}">${n}</button>`).join('');
+  $('sndList').innerHTML=SNDS.map(x=>`<button type="button" data-ssnd="${x.id}" aria-pressed="${x.id===SND}"><span><b>${x.n}</b><small>${x.d}</small></span><i></i></button>`).join('');
+  if($('fcSpd'))fDraw()}
+let mT=0;
+function mTickRestart(){clearInterval(mT);mT=setInterval(()=>{if(TICK&&!document.hidden&&$('focus').hidden)tickSound()},1000/F.spd)}
+function setSpd(v){if(F.run)F.left=fLeft();F.spd=v;try{localStorage.setItem('lich.fspd',v)}catch(_){}if(F.run)F.end=Date.now()+F.left*1000/F.spd;fTickRestart();mTickRestart();fDraw();if(F.run&&typeof pushDesktop==='function')pushDesktop()}
 function fTickRestart(){clearInterval(F.tk);if(F.run&&TICK)F.tk=setInterval(tickSound,1000/F.spd)}
 function setTick(v){TICK=v;try{localStorage.setItem('lich.tick',v?'1':'0')}catch(e){}
   if($('clkSnd')){$('clkSnd').innerHTML=v?SPK.on:SPK.off;$('clkSnd').setAttribute('aria-pressed',v)}
-  fTickRestart();if(typeof fDraw==='function'&&$('fcSpd'))fDraw()}
+  fTickRestart();mTickRestart();if(typeof fDraw==='function'&&$('fcSpd'))fDraw()}
 try{const sp=+localStorage.getItem('lich.fspd');if(SPEEDS.includes(sp))F.spd=sp}catch(e){}
 try{const l=+localStorage.getItem('lich.flen');if([15,25,45,60].includes(l))F.len=l}catch(e){}
 const FC=2*Math.PI*96;
@@ -1012,7 +1058,8 @@ function fDraw(){const total=F.len*60,p=1-F.left/total,m=Math.floor(Math.ceil(F.
   $('fcArc').setAttribute('stroke-dasharray',`${FC*Math.max(0,Math.min(1,p))} ${FC}`);$('fcArc').setAttribute('stroke',F.mode==='focus'?'url(#fg)':'url(#fg2)');
   $('fcMode').textContent=F.mode==='focus'?'Tập trung':'Nghỉ ngơi';$('fcMode').className='fmode'+(F.mode==='focus'?'':' brk');
   $('fcGo').textContent=F.run?'Tạm dừng':(F.left<total?'Tiếp tục':'Bắt đầu');$('fcGo').className='btn fgo '+(F.mode==='focus'?'pri':'urg');
-  $('fcSpd').innerHTML='<span class="fspl">Tốc độ đếm</span>'+SPEEDS.map(v=>`<button data-fspd="${v}" aria-pressed="${v===F.spd}" aria-label="Tốc độ ${v} lần">${v}×</button>`).join('')+`<button data-ftick="1" aria-pressed="${TICK}" class="ftk" aria-label="Tiếng tích tắc">${TICK?SPK.on:SPK.off}<span>Tích tắc</span></button>`;
+  if($('clkSpd'))$('clkSpd').textContent=F.spd+'×';
+  $('fcSpd').innerHTML='<span class="fspl">Tốc độ đếm</span>'+SPEEDS.map(v=>`<button data-fspd="${v}" aria-pressed="${v===F.spd}" aria-label="Tốc độ ${v} lần">${v}×</button>`).join('')+`<button data-ftick="1" aria-pressed="${TICK}" class="ftk" aria-label="Tiếng tích tắc">${TICK?SPK.on:SPK.off}<span>Tích tắc</span></button><button data-fsnd="1" class="ftk" aria-label="Chọn âm thanh">♪<span>${SNDS.find(x=>x.id===SND).n}</span></button>`;
   const opts=F.mode==='focus'?[15,25,45,60]:[5,10,15];
   $('fcLen').innerHTML=opts.map(v=>`<button data-flen="${v}" aria-pressed="${v===F.len}">${v} phút</button>`).join('');
   const it=items[F.id],fm=it&&it.focus&&it.focus[F.k]||0;
@@ -1035,7 +1082,7 @@ $('fcReset').onclick=()=>{fStop();F.left=F.len*60;fDraw()};
 $('fcSkip').onclick=()=>{if(F.mode==='focus'){credit(Math.floor((F.len*60-F.left)/60));fSwitch('break')}else fSwitch('focus')};
 $('fcClose').onclick=closeFocus;
 $('fcDone').onclick=()=>{const it=items[F.id];if(it&&!isDone(it,F.k)){closeFocus();save(F.id,{...items[F.id],done:{...(items[F.id].done||{}),[F.k]:true}});toast('Đã hoàn thành “'+it.title+'”',false)}};
-$('fcSpd').addEventListener('click',e=>{if(e.target.closest('[data-ftick]')){setTick(!TICK);return}const b=e.target.closest('[data-fspd]');if(!b)return;if(F.run)F.left=fLeft();F.spd=+b.dataset.fspd;try{localStorage.setItem('lich.fspd',F.spd)}catch(_){}if(F.run){F.end=Date.now()+F.left*1000/F.spd;fTickRestart()}fDraw();if(F.run&&typeof pushDesktop==='function')pushDesktop()});
+$('fcSpd').addEventListener('click',e=>{if(e.target.closest('[data-fsnd]')){openSnd();return}if(e.target.closest('[data-ftick]')){setTick(!TICK);return}const b=e.target.closest('[data-fspd]');if(!b)return;setSpd(+b.dataset.fspd)});
 $('fcLen').addEventListener('click',e=>{const b=e.target.closest('[data-flen]');if(!b||F.run)return;F.len=+b.dataset.flen;if(F.mode==='focus')try{localStorage.setItem('lich.flen',F.len)}catch(_){}F.left=F.len*60;fDraw()});
 document.addEventListener('visibilitychange',()=>{if(F.run)fTick()});
 
@@ -1317,13 +1364,57 @@ $('planIco').innerHTML=ico('star',18);
 /* ---------- đồng hồ ---------- */
 let clkT=0;
 function clkTick(){clearTimeout(clkT);const d=new Date(),sec=d.getSeconds();
-  $('clkT').textContent=pad(d.getHours())+':'+pad(d.getMinutes());$('clkS').textContent=':'+pad(sec);
+  const dg=t=>t.replace(/\d/g,m=>`<i class="dg">${m}</i>`);$('clkT').innerHTML=dg(pad(d.getHours())+':'+pad(d.getMinutes()));$('clkS').innerHTML=':'+dg(pad(sec));
   const bar=$('clkB');bar.style.transition=sec===0?'none':'';bar.style.width=((sec+1)/60*100)+'%';
-  if(!document.hidden&&$('focus').hidden)tickSound();
   clkT=setTimeout(clkTick,1000-d.getMilliseconds()+5)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)clkTick()});
-$('clkSnd').onclick=()=>{if(!F.ctx){try{F.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}else if(F.ctx.state==='suspended')F.ctx.resume().catch(()=>{});setTick(!TICK);if(TICK)setTimeout(tickSound,30)};
+$('clkSpd').onclick=()=>{if(!F.ctx){try{F.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}setSpd(SPEEDS[(SPEEDS.indexOf(F.spd)+1)%SPEEDS.length])};
+function openSnd(){if(!F.ctx){try{F.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}else if(F.ctx.state==='suspended')F.ctx.resume().catch(()=>{});sndRender();$('sndScrim').classList.add('on')}
+$('clkSnd').onclick=openSnd;
+$('sndClose').onclick=()=>$('sndScrim').classList.remove('on');
+$('sndScrim').addEventListener('click',e=>{if(e.target.id==='sndScrim'){$('sndScrim').classList.remove('on');return}
+  const a=e.target.closest('[data-ssnd]');if(a){SND=a.dataset.ssnd;try{localStorage.setItem('lich.snd',SND)}catch(_){}sndRender();sndPreview(SND);return}
+  const v=e.target.closest('[data-svol]');if(v){VOL=+v.dataset.svol;try{localStorage.setItem('lich.vol',VOL)}catch(_){}sndRender();sndPreview(SND)}});
+$('sndOn').addEventListener('change',e=>{setTick(e.target.checked);if(e.target.checked)sndPreview(SND)});
 setTick(TICK);clkTick();
+
+/* ---------- vòng giờ trong tuần ---------- */
+let wkS=null;
+function wkStats(){const k0=add(sel,-((parse(sel).getDay()+6)%7));
+  const hr=Array.from({length:24},()=>({m:0,c:{}}));let tot=0,done=0;const cats={};
+  for(let i=0;i<7;i++){const k=add(k0,i);for(const it of dayItems(k)){if(!it.time)continue;
+    const s=toMin(it.time),e=Math.min(1440,s+(it.dur||60));if(e<=s)continue;
+    tot+=e-s;if(isDone(it,k))done+=e-s;cats[it.cat]=(cats[it.cat]||0)+e-s;
+    for(let h=Math.floor(s/60);h<=Math.floor((e-1)/60);h++){const a=Math.max(s,h*60),b=Math.min(e,h*60+60);hr[h].m+=b-a;hr[h].c[it.cat]=(hr[h].c[it.cat]||0)+b-a}}}
+  let win=0;for(let h=6;h<22;h++)win+=hr[h].m;
+  const pct=Math.min(100,Math.round(win/(7*16*60)*100));
+  return{k0,hr,tot,done,cats,win,pct}}
+function wkRingDraw(){const st=wkStats();$('wkRing').innerHTML=`<div class="rg">${ring(st.pct,100)}<b>${st.pct}%</b></div><small>Tuần</small>`;
+  $('wkRing').setAttribute('aria-label','Đã lên lịch '+st.pct+'% thời gian trong tuần (6 giờ đến 22 giờ). Bấm để xem chi tiết')}
+function wkArc(r1,r2,a1,a2){const p=(r,a)=>[150+r*Math.cos(a*Math.PI/180),150+r*Math.sin(a*Math.PI/180)].map(v=>v.toFixed(2)).join(' ');
+  return`M${p(r2,a1)}A${r2} ${r2} 0 0 1 ${p(r2,a2)}L${p(r1,a2)}A${r1} ${r1} 0 0 0 ${p(r1,a1)}Z`}
+function wkInfo(h){const st=wkS;if(!st)return;
+  if(h==null){const pk=st.hr.reduce((b,x,i)=>x.m>st.hr[b].m?i:b,0);
+    $('wkInfo').innerHTML=st.tot?`<b>${fmtDur(st.tot)}</b> đã lên lịch trong tuần · <b>${st.pct}%</b> khung 6h–22h<br><span style="color:var(--mut)">Đã xong ${fmtDur(st.done)} · giờ bận nhất ${pad(pk)}:00–${pad((pk+1)%24)}:00 (${fmtDur(st.hr[pk].m)})</span>`:'Tuần này chưa có việc nào đặt giờ.';return}
+  const x=st.hr[h];$('wkInfo').innerHTML=`<b>${pad(h)}:00–${pad((h+1)%24)}:00</b> · ${x.m?fmtDur(x.m)+' ('+Math.min(100,Math.round(x.m/420*100))+'% giờ này trong tuần)':'chưa có lịch'}`+
+    (x.m?'<br><span style="color:var(--mut)">'+Object.entries(x.c).sort((a,b)=>b[1]-a[1]).map(([c,m])=>esc(cat(c).n)+' '+fmtDur(m)).join(' · ')+'</span>':'')}
+function wkRender(){const st=wkS=wkStats(),a=parse(st.k0),b=parse(add(st.k0,6));
+  $('wkSub').textContent='Tuần '+a.getDate()+'/'+(a.getMonth()+1)+' – '+b.getDate()+'/'+(b.getMonth()+1)+' · cột cao = nhiều thời gian đã lên lịch ở giờ đó';
+  let g='';
+  for(let h=0;h<24;h++){const a1=-90+h*15+.9,a2=-90+(h+1)*15-.9,x=st.hr[h],frac=Math.min(1,x.m/420),dom=Object.entries(x.c).sort((p,q)=>q[1]-p[1])[0];
+    g+=`<path d="${wkArc(46,124,a1,a2)}" fill="var(--panel)"/>`;
+    g+=`<path d="${wkArc(46,x.m?46+10+68*frac:49,a1,a2)}" fill="${dom?cat(dom[0]).c:'var(--line3)'}" opacity="${x.m?1:.5}"/>`;
+    g+=`<path d="${wkArc(46,124,a1,a2)}" fill="transparent" data-wh="${h}" style="cursor:pointer"><title>${pad(h)}:00 – ${x.m?fmtDur(x.m):'trống'}</title></path>`}
+  for(const h of [0,6,12,18]){const an=(-90+h*15)*Math.PI/180;g+=`<text x="${(150+138*Math.cos(an)).toFixed(1)}" y="${(150+138*Math.sin(an)+4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--mut)">${h===0?'24':h}h</text>`}
+  g+=`<text x="150" y="146" text-anchor="middle" font-size="34" font-weight="700" fill="var(--ink)">${st.pct}%</text><text x="150" y="166" text-anchor="middle" font-size="11" fill="var(--mut)">khung 6h–22h</text>`;
+  $('wkChart').innerHTML=`<svg viewBox="0 0 300 300" role="img" aria-label="Vòng 24 giờ: ${st.pct}% thời gian trong tuần đã lên lịch">${g}</svg>`;
+  wkInfo(null);
+  const ents=Object.entries(st.cats).sort((p,q)=>q[1]-p[1]);
+  $('wkCats').innerHTML=ents.length?ents.map(([k,m])=>{const c=cat(k),pc=Math.round(m/st.tot*100);return`<div class="bar"><div><span style="display:flex;align-items:center;gap:6px"><span style="color:${c.c};display:flex">${ico(c.i,15)}</span>${esc(c.n)}</span><b>${pc}% · ${fmtDur(m)}</b></div><p><i style="width:${pc}%;background:${c.c}"></i></p></div>`}).join(''):''}
+$('wkRing').onclick=()=>{wkRender();$('wkScrim').classList.add('on')};
+$('wkClose').onclick=()=>$('wkScrim').classList.remove('on');
+$('wkScrim').addEventListener('click',e=>{if(e.target.id==='wkScrim'){$('wkScrim').classList.remove('on');return}
+  const w=e.target.closest('[data-wh]');if(w)wkInfo(+w.dataset.wh)});
 
 /* ---------- mood themes ---------- */
 let mood='sunny';
