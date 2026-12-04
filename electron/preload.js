@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('lichDesktop', {
   update: data => ipcRenderer.send('mini:update', data),
   alert: data => ipcRenderer.send('mini:alert', data),
   onMarkDone: cb => ipcRenderer.on('main:markDone', (_e, id, k) => cb(id, k)),
+  onWake: cb => ipcRenderer.on('main:wake', () => cb()),
   onSnooze: cb => ipcRenderer.on('main:snooze', (_e, id, k) => cb(id, k)),
   // cửa sổ nhỏ ở góc màn hình
   onData: cb => ipcRenderer.on('mini:data', (_e, d) => cb(d)),

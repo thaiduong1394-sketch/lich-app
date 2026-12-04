@@ -1,7 +1,7 @@
 // Lịch của tôi – app máy tính (Windows .exe / macOS .dmg)
 // Dữ liệu lịch nằm trong thư mục dữ liệu người dùng của app (userData),
 // KHÔNG nằm trong thư mục cài đặt, nên cài bản mới đè lên vẫn giữ nguyên lịch.
-const { app, BrowserWindow, Tray, Menu, nativeImage, protocol, net, shell, ipcMain, screen, dialog } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, protocol, net, shell, ipcMain, screen, dialog, powerMonitor } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -22,7 +22,9 @@ const PRELOAD = path.join(__dirname, 'preload.js');
 
 // Cài đặt riêng của bản máy tính (lưu trong thư mục dữ liệu, giữ qua các bản cập nhật)
 const SETTINGS = () => path.join(app.getPath('userData'), 'desktop-settings.json');
-let settings = { mini: true };
+let settings = { mini: true, autoStartAsked: false };
+// Mở cùng máy ở chế độ ẩn (không bật cửa sổ chính, chỉ chạy ngầm ở khay)
+const HIDDEN_START = process.argv.includes('--hidden') || (process.platform === 'darwin' && app.getLoginItemSettings().wasOpenedAsHidden);
 function loadSettings() { try { settings = { ...settings, ...JSON.parse(fs.readFileSync(SETTINGS(), 'utf8')) }; } catch (e) {} }
 function saveSettings() { try { fs.writeFileSync(SETTINGS(), JSON.stringify(settings)); } catch (e) {} }
 
@@ -131,7 +133,7 @@ function createWindow() {
     }
   });
   win.loadURL('app://lich/index.html');
-  win.once('ready-to-show', () => win.show());
+  win.once('ready-to-show', () => { if (!HIDDEN_START) win.show(); else setTimeout(refreshMini, 300); });
 
   // Liên kết ngoài mở bằng trình duyệt
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -145,6 +147,10 @@ function createWindow() {
   });
   win.on('closed', () => { win = null; });
   for (const ev of ['hide', 'minimize', 'show', 'restore', 'focus']) win.on(ev, () => setTimeout(refreshMini, 150));
+}
+
+function setAutoStart(on) {
+  try { app.setLoginItemSettings({ openAtLogin: on, openAsHidden: true, args: on ? ['--hidden'] : [] }); } catch (e) {}
 }
 
 function buildTrayMenu() {
@@ -162,7 +168,7 @@ function buildTrayMenu() {
       label: 'Khởi động cùng máy',
       type: 'checkbox',
       checked: login,
-      click: item => { app.setLoginItemSettings({ openAtLogin: item.checked, openAsHidden: true }); tray.setContextMenu(buildTrayMenu()); }
+      click: item => { setAutoStart(item.checked); tray.setContextMenu(buildTrayMenu()); }
     },
     { label: 'Hiện cửa sổ nhỏ ngay', click: () => showMini(false) },
     { label: 'Kiểm tra bản cập nhật', enabled: !!(autoUpdater && app.isPackaged), click: () => checkUpdates(true) },
@@ -185,6 +191,12 @@ app.whenReady().then(() => {
   });
 
   createWindow();
+
+  // Lần đầu chạy bản đóng gói: tự bật "khởi động cùng máy" để lịch luôn chạy ngầm (tắt được ở menu khay)
+  if (app.isPackaged && !settings.autoStartAsked) { settings.autoStartAsked = true; saveSettings(); setAutoStart(true); }
+
+  // Máy thức dậy sau khi ngủ: báo cửa sổ kiểm tra lại nhắc lịch/khoản định kỳ ngay
+  try { powerMonitor.on('resume', () => { if (win) win.webContents.send('main:wake'); }); } catch (e) {}
 
   const img = nativeImage.createFromPath(TRAY).resize({ width: process.platform === 'darwin' ? 18 : 16, height: process.platform === 'darwin' ? 18 : 16 });
   tray = new Tray(img);

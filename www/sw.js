@@ -1,6 +1,6 @@
 // Lịch của tôi – service worker: chạy offline
 // ĐỔI SỐ NÀY MỖI LẦN CẬP NHẬT để máy tải bản mới (dữ liệu không bị ảnh hưởng)
-const V = 'lich-v1.0.7';
+const V = 'lich-v1.0.8';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './mini.html'];
 
 self.addEventListener('install', e => {
